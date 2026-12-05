@@ -8,6 +8,7 @@ import { aplicarTema, temaAtual, type Tema } from '../../ui/tema';
 import { Aviso, Botao, Card, Modal, TituloPagina } from '../../ui/componentes';
 import { ConfigRevisoes } from './ConfigRevisoes';
 import { ExportarRelatorios } from './ExportarRelatorios';
+import { ConfigNuvem } from './ConfigNuvem';
 import { salvarArquivo } from '../../ui/arquivos';
 
 /** Gera o backup e entrega o arquivo; devolve o caminho quando salvo pelo app de computador. */
@@ -83,6 +84,8 @@ export function ConfiguracoesPagina() {
             ))}
           </div>
         </Card>
+
+        <ConfigNuvem />
 
         <ConfigRevisoes />
 

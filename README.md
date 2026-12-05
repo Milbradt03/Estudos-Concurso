@@ -7,7 +7,7 @@ metas, diário, diagnóstico de desempenho e Índice de Preparação.
 Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
 entre navegador, celular e desktop.
 
-## Situação atual: etapa 6 de 7
+## Situação atual: etapa 7 de 7 (todas as etapas entregues)
 
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ entre navegador, celular e desktop.
 | 4 | Questões e revisões espaçadas | Concluída |
 | 5 | Simulados, metas e diário | Concluída |
 | 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | Concluída |
-| 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | Próxima |
+| 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | Concluída |
 
 ## Como rodar
 
@@ -155,10 +155,32 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
   reescalados; com menos de 2 componentes aparece "dados insuficientes". Os pesos são editáveis.
   É um indicador interno, não uma previsão de aprovação.
 
+## Login e sincronização na nuvem (Supabase)
+
+- Uso sem login continua funcionando 100% no aparelho. Com login (Configurações → *Conta e
+  sincronização na nuvem*), os dados vão para o projeto Supabase e chegam aos outros aparelhos.
+- Preparação do banco (uma vez): no Supabase, *SQL Editor → New query*, cole
+  `supabase/schema.sql` e clique em *Run*. O script cria a tabela `registros`, as regras de
+  segurança (cada conta só lê e grava os próprios registros) e o gatilho de conflitos.
+- Funcionamento: ao entrar, a cada 2 minutos, quando a internet volta e ao fechar o app, o
+  aparelho primeiro recebe o que mudou na nuvem e depois envia o que mudou nele. Exclusões são
+  lógicas e também sincronizam.
+- Conflitos: se dois aparelhos alterarem o mesmo registro, vale a alteração mais recente
+  (data/hora da alteração; empate → maior versão). A versão descartada fica no histórico de
+  auditoria do aparelho. A regra é aplicada no próprio banco, então vale mesmo com aparelhos
+  sincronizando ao mesmo tempo. Depende do relógio dos aparelhos estar certo.
+- Conta trocada no mesmo aparelho: o app pede confirmação antes de juntar os dados.
+- Configuração: URL e chave pública do projeto ficam em `src/core/sync/nuvem.ts` e podem ser
+  trocadas pelas variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_KEY`. A chave *publishable*
+  é pública; nunca coloque a chave *secret/service_role* no app.
+- Ao publicar o app num endereço próprio, cadastre esse endereço em Supabase → *Authentication →
+  URL Configuration* (*Site URL* e *Redirect URLs*) para o link de confirmação de e-mail voltar ao app.
+- Os pesos personalizados do Índice e o tema ficam por aparelho.
+
 ## Onde ficam os dados
 
 Os dados são gravados no banco do navegador (IndexedDB) do aparelho em que o sistema
-foi aberto. Nada é enviado para a internet nesta etapa.
+foi aberto. Só vão para a internet se você entrar na sua conta (sincronização).
 
 - **Backup:** Configurações → *Fazer backup agora* gera um arquivo `.json` com todos os
   dados (inclusive o PDF do edital e o histórico de alterações). Guarde-o fora do computador.

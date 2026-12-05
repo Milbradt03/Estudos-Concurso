@@ -1,5 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Menu, Moon, Sun, Timer } from 'lucide-react';
+import { Cloud, CloudAlert, CloudOff, Menu, Moon, RefreshCw, Sun, Timer } from 'lucide-react';
+import { iniciarNuvem } from '../core/sync/nuvem';
+import { useNuvem } from './useNuvem';
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { db } from '../core/dados/db';
@@ -16,6 +18,22 @@ import { useResumoRevisoes } from './useResumoRevisoes';
 import { duracaoEfetiva, formatarRelogio } from '../core/calculos/cronometro';
 
 /** Indicador do cronômetro no topo, visível em qualquer aba. */
+function IndicadorNuvem() {
+  const n = useNuvem();
+  const navegar = useNavigate();
+  useEffect(() => { iniciarNuvem(); }, []);
+  const [Icone, cor, texto] = !n.sessao ? [CloudOff, 'text-suave', 'Só neste aparelho (sem login)']
+    : n.situacao === 'sincronizando' ? [RefreshCw, 'text-info animate-spin', 'Sincronizando…']
+    : n.situacao === 'erro' ? [CloudAlert, 'text-negativo', `Erro na sincronização: ${n.erro ?? ''}`]
+    : n.contaNova ? [CloudAlert, 'text-alerta', 'Confirme a conta em Configurações']
+    : [Cloud, 'text-positivo', n.ultimo ? `Sincronizado às ${new Date(n.ultimo.quando).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : 'Conectado'];
+  return (
+    <Botao variante="fantasma" className="px-2" aria-label={texto} title={texto} onClick={() => navegar('/configuracoes#nuvem')}>
+      <Icone size={18} className={cor} />
+    </Botao>
+  );
+}
+
 function IndicadorCronometro() {
   const aberta = useSessaoAberta();
   const rodando = aberta?.sessao.estado === 'em_andamento';
@@ -118,6 +136,7 @@ export function Layout() {
             )}
           </div>
           <IndicadorCronometro />
+          <IndicadorNuvem />
           <Botao
             variante="fantasma"
             className="px-2"
