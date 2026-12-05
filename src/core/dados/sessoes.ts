@@ -2,6 +2,7 @@ import { db } from './db';
 import { agoraIso, atualizar, criar, excluir } from './repositorio';
 import type { SessaoEstudo, SessaoEvento, Topico } from './tipos';
 import { duracaoEfetiva } from '../calculos/cronometro';
+import { garantirRevisoes } from './revisoes';
 
 export class ErroSessao extends Error {}
 
@@ -86,10 +87,12 @@ export async function descartarSessao(id: string): Promise<void> {
   await atualizar<SessaoEstudo>('sessoes_estudo', id, { estado: 'descartada', fim: agora });
 }
 
+/** Após um estudo: tópico "Não iniciado" vira "Em andamento" e o calendário de revisões é criado/ajustado. */
 async function marcarTopicoIniciado(topicoId: string | null) {
   if (!topicoId) return;
   const t = await db.topicos.get(topicoId);
   if (t && !t.excluido_em && t.status === 'nao_iniciado') await atualizar<Topico>('topicos', t.id, { status: 'em_andamento' });
+  await garantirRevisoes(topicoId);
 }
 
 // ---- Lançamento e correção manual ----
@@ -145,6 +148,7 @@ export async function corrigirSessao(id: string, m: SessaoManual): Promise<void>
   await atualizar<SessaoEstudo>('sessoes_estudo', id, {
     disciplina_id: m.disciplina_id, topico_id: m.topico_id, inicio, fim, duracao_efetiva_seg: duracao, observacao: m.observacao,
   });
+  if (m.topico_id) await garantirRevisoes(m.topico_id);
 }
 
 export async function excluirSessao(id: string): Promise<void> {

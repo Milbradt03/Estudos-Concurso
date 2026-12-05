@@ -2,6 +2,7 @@ import { db } from './db';
 import { agoraIso, ativos, atualizar, criar, excluir } from './repositorio';
 import type { Disciplina, EditalArquivo, StatusTopico, Topico } from './tipos';
 import type { NoTopico } from '../edital/parser';
+import { garantirRevisoes } from './revisoes';
 
 export class ErroEdital extends Error {}
 
@@ -161,8 +162,19 @@ export async function editarTopico(id: string, dados: Partial<Pick<Topico, 'titu
   await atualizar<Topico>('topicos', id, { ...dados, ...(dados.titulo ? { titulo: dados.titulo.trim() } : {}) });
 }
 
+/** Marcar como estudado (ou além) sem sessão registrada também inicia o calendário de revisões, a partir de hoje. */
 export async function alterarStatus(id: string, status: StatusTopico) {
   await atualizar<Topico>('topicos', id, { status });
+  if (status !== 'nao_iniciado' && status !== 'em_andamento') {
+    await garantirRevisoes(id);
+  } else if (status === 'nao_iniciado') {
+    // Desmarcado (ex.: marcado por engano): remove o calendário se ainda não houve estudo nem revisão feita.
+    const sessoes = ativos(await db.sessoes_estudo.where('topico_id').equals(id).toArray()).filter((s) => s.estado === 'concluida');
+    const revisoes = ativos(await db.revisoes.where('topico_id').equals(id).toArray());
+    if (!sessoes.length && !revisoes.some((r) => r.status === 'concluida')) {
+      for (const r of revisoes) await excluir('revisoes', r.id);
+    }
+  }
 }
 
 /** Exclui o tópico e todos os seus subtópicos (exclusão lógica). */

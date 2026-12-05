@@ -6,6 +6,7 @@ import {
 } from '../../core/backup/backup';
 import { aplicarTema, temaAtual, type Tema } from '../../ui/tema';
 import { Aviso, Botao, Card, Modal, TituloPagina } from '../../ui/componentes';
+import { ConfigRevisoes } from './ConfigRevisoes';
 
 function baixar(conteudo: string, nome: string) {
   const url = URL.createObjectURL(new Blob([conteudo], { type: 'application/json' }));
@@ -88,6 +89,8 @@ export function ConfiguracoesPagina() {
             ))}
           </div>
         </Card>
+
+        <ConfigRevisoes />
 
         <Card>
           <h2 className="font-semibold">Backup e restauração</h2>

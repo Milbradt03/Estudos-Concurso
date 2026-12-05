@@ -51,10 +51,12 @@ export function BarrasHorizontais({ itens, formatar, titulo }: { itens: ItemGraf
 }
 
 /** Colunas verticais para séries no tempo (dias, meses) ou dias da semana. */
-export function Colunas({ itens, formatar, titulo, altura = 160, rotularACada = 1 }: {
+export function Colunas({ itens, formatar, titulo, altura = 160, rotularACada = 1, escalaMax }: {
   itens: ItemGrafico[]; formatar: (v: number) => string; titulo: string; altura?: number; rotularACada?: number;
+  /** Topo fixo da escala (ex.: 100 para percentuais); sem ele, o maior valor ocupa a altura toda. */
+  escalaMax?: number;
 }) {
-  const max = Math.max(...itens.map((i) => i.valor), 0);
+  const max = escalaMax ?? Math.max(...itens.map((i) => i.valor), 0);
   const destaque = itens.reduce<ItemGrafico | null>((m, i) => (i.valor > (m?.valor ?? 0) ? i : m), null);
   return (
     <figure aria-label={titulo}>
@@ -63,7 +65,7 @@ export function Colunas({ itens, formatar, titulo, altura = 160, rotularACada = 
           <div key={i.chave} className="flex h-full flex-1 flex-col justify-end">
             <Dica texto={i.dica ?? `${i.rotulo}: ${formatar(i.valor)}`}>
               <div tabIndex={0} className="flex h-full cursor-default items-end" style={{ height: altura }}>
-                <div className="w-full rounded-t-[4px] bg-info transition-all hover:opacity-80" style={{ height: max ? `${(i.valor / max) * 100}%` : 0, minHeight: i.valor > 0 ? 2 : 0 }} />
+                <div className="mx-auto w-full max-w-12 rounded-t-[4px] bg-info transition-all hover:opacity-80" style={{ height: max ? `${(i.valor / max) * 100}%` : 0, minHeight: i.valor > 0 ? 2 : 0 }} />
               </div>
             </Dica>
           </div>

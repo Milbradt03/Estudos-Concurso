@@ -10,11 +10,13 @@ import { noPeriodo, periodoSemana, sessoesValidas, totalSegundos } from '../../c
 import { formatarHoras } from '../../core/calculos/progresso';
 import { Botao, Card, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
+import { resumir } from '../../core/calculos/desempenho';
+import { questoesDoConcurso } from '../../core/dados/questoes';
+import { hojeIso } from '../../core/calculos/datas';
+import { somarDias } from '../../core/calculos/revisoes';
+import { cx } from '../../ui/componentes';
 
 const INDICADORES_FUTUROS: [string, number][] = [
-  ['Questões resolvidas', 4],
-  ['Acertos', 4],
-  ['Revisões pendentes', 4],
   ['Próximo simulado', 5],
   ['Metas semanais', 5],
   ['Índice de preparação', 6],
@@ -29,10 +31,17 @@ export function DashboardPagina() {
     const regra = await db.concurso_regras.where('concurso_id').equals(ativo.id).first();
     const topicos = await topicosDoConcurso(ativo.id);
     const sessoes = sessoesValidas(await db.sessoes_estudo.where('concurso_id').equals(ativo.id).toArray());
-    const metricas = calcularMetricas({ topicos, sessoes, revisoes: [], questoes: [] });
+    const revisoes = ativos(await db.revisoes.where('concurso_id').equals(ativo.id).toArray());
+    const questoes = await questoesDoConcurso(ativo.id);
+    const metricas = calcularMetricas({ topicos, sessoes, revisoes, questoes });
+    const hoje = hojeIso();
+    const idsTopicos = new Set(topicos.map((t) => t.id));
+    const pend = revisoes.filter((r) => r.status === 'pendente' && idsTopicos.has(r.topico_id));
+    const rev = { atrasadas: pend.filter((r) => r.data_prevista < hoje).length, hoje: pend.filter((r) => r.data_prevista === hoje).length, semana: pend.filter((r) => r.data_prevista > hoje && r.data_prevista <= somarDias(hoje, 7)).length };
+    const desempenho = resumir(questoes, banca?.regra_pontuacao ?? { acerto: 1, erro: 0, branco: 0 });
     const horas = { total: totalSegundos(sessoes), semana: totalSegundos(sessoes.filter((s) => noPeriodo(s, periodoSemana()))) };
     const edital = topicos.length ? somarMetricas(topicos.filter((t) => !t.parent_id).map((t) => metricas.get(t.id)!)) : null;
-    return { banca, provas, regra, edital, horas };
+    return { banca, provas, regra, edital, horas, rev, desempenho };
   }, [ativo?.id, ativo?.versao]);
 
   if (ativo === undefined) return null;
@@ -94,6 +103,27 @@ export function DashboardPagina() {
           <p className="text-sm text-suave">Horas nesta semana</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(detalhes?.horas.semana ?? 0)}</p>
           <p className="mt-1 text-xs text-suave">semana de segunda a domingo · <Link className="text-info underline" to="/cronometro">abrir cronômetro</Link></p>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-3">
+        <Card>
+          <p className="text-sm text-suave">Questões resolvidas</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{detalhes?.desempenho.total ?? 0}</p>
+          <p className="mt-1 text-xs text-suave"><Link className="text-info underline" to="/questoes">lançar ou ver questões</Link></p>
+        </Card>
+        <Card>
+          <p className="text-sm text-suave">Acertos</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{detalhes?.desempenho.pctAcertos == null ? '—' : `${detalhes.desempenho.pctAcertos.toFixed(0)}%`}</p>
+          <p className="mt-1 text-xs text-suave">
+            {!detalhes?.desempenho.total ? 'sem questões registradas'
+              : `líquido ${detalhes.desempenho.aproveitamento?.toFixed(0) ?? '—'}%${detalhes.desempenho.amostraSuficiente ? '' : ' · poucos dados (menos de 10 questões)'}`}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-sm text-suave">Revisões pendentes</p>
+          <p className={cx('mt-1 text-2xl font-semibold tabular-nums', (detalhes?.rev.atrasadas ?? 0) > 0 && 'text-negativo')}>{(detalhes?.rev.atrasadas ?? 0) + (detalhes?.rev.hoje ?? 0)}</p>
+          <p className="mt-1 text-xs text-suave">{detalhes?.rev.atrasadas ?? 0} {detalhes?.rev.atrasadas === 1 ? 'atrasada' : 'atrasadas'} · {detalhes?.rev.hoje ?? 0} hoje · {detalhes?.rev.semana ?? 0} nos próximos 7 dias · <Link className="text-info underline" to="/revisoes">abrir</Link></p>
         </Card>
       </div>
 
