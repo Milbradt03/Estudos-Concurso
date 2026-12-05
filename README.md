@@ -1,3 +1,69 @@
 # Estudos Concurso
 
-Plataforma pessoal de gestão e acompanhamento de estudos para concursos públicos.
+Plataforma pessoal de gestão e acompanhamento de estudos para concursos públicos:
+edital verticalizado, cronômetro, horas, questões, revisões espaçadas, simulados,
+metas, diário, diagnóstico de desempenho e Índice de Preparação.
+
+Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
+entre navegador, celular e desktop.
+
+## Situação atual: etapa 1 de 7
+
+| Etapa | Conteúdo | Situação |
+| --- | --- | --- |
+| 1 | Fundação: tema escuro/claro, menu, banco local, concursos e bancas, backup | Concluída |
+| 2 | Importação do edital em PDF e edital verticalizado | Próxima |
+| 3 | Cronômetro e horas estudadas | — |
+| 4 | Questões e revisões espaçadas | — |
+| 5 | Simulados, metas e diário | — |
+| 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | — |
+| 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | — |
+
+## Como rodar
+
+Requisitos: [Node.js](https://nodejs.org) 22 ou superior.
+
+```bash
+npm install
+npm run dev        # abre em http://localhost:5173
+```
+
+Outros comandos:
+
+```bash
+npm test           # testes automatizados
+npm run typecheck  # verificação de tipos
+npm run build      # versão de produção em dist/
+npm run preview    # serve a versão de produção
+```
+
+## Onde ficam os dados
+
+Os dados são gravados no banco do navegador (IndexedDB) do aparelho em que o sistema
+foi aberto. Nada é enviado para a internet nesta etapa.
+
+- **Backup:** Configurações → *Fazer backup agora* gera um arquivo `.json` com todos os
+  dados (inclusive o PDF do edital e o histórico de alterações). Guarde-o fora do computador.
+- **Restaurar:** Configurações → *Restaurar backup…*. O modo *Mesclar* mantém os dados atuais
+  e acrescenta os do backup sem duplicar; *Substituir tudo* deixa exatamente como no arquivo.
+  Antes de restaurar, o sistema baixa automaticamente uma cópia do estado atual.
+- **Proteção:** em Configurações, use *Proteger armazenamento* para pedir ao navegador que
+  nunca apague os dados para liberar espaço.
+
+## Organização do código
+
+```
+src/
+  core/
+    dados/      tipos das tabelas, banco Dexie, repositório com auditoria, regras de concursos
+    calculos/   funções puras e testadas (pontuação líquida, mínimos, datas)
+    backup/     geração, validação e restauração de backup
+  modulos/      uma pasta por aba do menu
+  ui/           layout, menu lateral, tema e componentes visuais
+```
+
+Todo registro tem `id` (UUID gerado no aparelho), `criado_em`, `atualizado_em`,
+`excluido_em` (exclusão lógica), `versao` e `dispositivo_origem`, preparando a
+sincronização sem duplicatas da etapa 7. Toda alteração é registrada na tabela `auditoria`.
+
+A proposta de arquitetura completa está no documento compartilhado do projeto.

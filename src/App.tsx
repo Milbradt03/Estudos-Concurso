@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+import { HashRouter, Route, Routes } from 'react-router-dom';
+import { garantirBancasPadrao } from './core/dados/concursos';
+import { ConcursosPagina } from './modulos/concursos/ConcursosPagina';
+import { ConfiguracoesPagina } from './modulos/config/ConfiguracoesPagina';
+import { DashboardPagina } from './modulos/dashboard/DashboardPagina';
+import { EmConstrucao } from './modulos/placeholder/EmConstrucao';
+import { Aviso } from './ui/componentes';
+import { Layout } from './ui/Layout';
+import { MENU } from './ui/navegacao';
+
+const IMPLEMENTADAS = new Set(['/', '/concursos', '/configuracoes']);
+
+export function App() {
+  const [erro, setErro] = useState<string | null>(null);
+  const [pronto, setPronto] = useState(false);
+
+  useEffect(() => {
+    garantirBancasPadrao()
+      .then(() => setPronto(true))
+      .catch((e) => setErro(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  if (erro) {
+    return (
+      <div className="p-8">
+        <Aviso tipo="erro">Não foi possível abrir o banco de dados local: {erro}. Verifique se o navegador permite armazenamento (modo anônimo pode bloquear).</Aviso>
+      </div>
+    );
+  }
+  if (!pronto) return null;
+
+  // HashRouter funciona igual no navegador, no PWA e no app desktop (arquivos locais).
+  return (
+    <HashRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<DashboardPagina />} />
+          <Route path="concursos" element={<ConcursosPagina />} />
+          <Route path="configuracoes" element={<ConfiguracoesPagina />} />
+          {MENU.filter((m) => !IMPLEMENTADAS.has(m.caminho)).map((m) => (
+            <Route key={m.caminho} path={m.caminho.slice(1)} element={<EmConstrucao />} />
+          ))}
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
