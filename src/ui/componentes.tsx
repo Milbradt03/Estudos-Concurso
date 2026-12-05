@@ -44,7 +44,12 @@ export function Botao({ variante = 'secundario', className, ...p }: ButtonHTMLAt
 }
 
 const campoBase =
-  'w-full rounded-lg border border-borda bg-fundo px-3 py-2 text-sm outline-none focus:border-info focus:ring-2 focus:ring-info/30';
+  'rounded-lg border border-borda bg-fundo px-3 py-2 text-sm outline-none focus:border-info focus:ring-2 focus:ring-info/30';
+
+/** Largura total por padrão, a menos que a classe informada defina outra largura. */
+function classeCampo(extra?: string) {
+  return cx(campoBase, !/(^|\s)(\w+:)?w-/.test(extra ?? '') && 'w-full', extra);
+}
 
 export function Campo({ rotulo, erro, children, dica }: { rotulo: string; erro?: string; dica?: string; children: ReactNode }) {
   return (
@@ -58,15 +63,15 @@ export function Campo({ rotulo, erro, children, dica }: { rotulo: string; erro?:
 }
 
 export function Entrada(p: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...p} className={cx(campoBase, p.className)} />;
+  return <input {...p} className={classeCampo(p.className)} />;
 }
 
 export function Selecao(p: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cx(campoBase, p.className)} />;
+  return <select {...p} className={classeCampo(p.className)} />;
 }
 
 export function AreaTexto(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...p} className={cx(campoBase, p.className)} />;
+  return <textarea {...p} className={classeCampo(p.className)} />;
 }
 
 export function Modal({ aberto, titulo, aoFechar, children, largura = 'max-w-2xl' }: {
