@@ -10,12 +10,15 @@ import { HorasPagina } from './modulos/horas/HorasPagina';
 import { ImportarEditalPagina } from './modulos/edital/ImportarEditalPagina';
 import { QuestoesPagina } from './modulos/questoes/QuestoesPagina';
 import { RevisoesPagina } from './modulos/revisoes/RevisoesPagina';
+import { SimuladosPagina } from './modulos/simulados/SimuladosPagina';
+import { MetasPagina } from './modulos/metas/MetasPagina';
+import { DiarioPagina } from './modulos/diario/DiarioPagina';
 import { EmConstrucao } from './modulos/placeholder/EmConstrucao';
 import { Aviso } from './ui/componentes';
 import { Layout } from './ui/Layout';
 import { MENU } from './ui/navegacao';
 
-const IMPLEMENTADAS = new Set(['/', '/concursos', '/edital', '/cronometro', '/horas', '/questoes', '/revisoes', '/configuracoes']);
+const IMPLEMENTADAS = new Set(['/', '/concursos', '/edital', '/cronometro', '/horas', '/questoes', '/revisoes', '/simulados', '/metas', '/diario', '/configuracoes']);
 
 export function App() {
   const [erro, setErro] = useState<string | null>(null);
@@ -49,6 +52,9 @@ export function App() {
           <Route path="horas" element={<HorasPagina />} />
           <Route path="questoes" element={<QuestoesPagina />} />
           <Route path="revisoes" element={<RevisoesPagina />} />
+          <Route path="simulados" element={<SimuladosPagina />} />
+          <Route path="metas" element={<MetasPagina />} />
+          <Route path="diario" element={<DiarioPagina />} />
           <Route path="configuracoes" element={<ConfiguracoesPagina />} />
           {MENU.filter((m) => !IMPLEMENTADAS.has(m.caminho)).map((m) => (
             <Route key={m.caminho} path={m.caminho.slice(1)} element={<EmConstrucao />} />
