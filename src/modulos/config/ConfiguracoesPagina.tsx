@@ -7,18 +7,12 @@ import {
 import { aplicarTema, temaAtual, type Tema } from '../../ui/tema';
 import { Aviso, Botao, Card, Modal, TituloPagina } from '../../ui/componentes';
 import { ConfigRevisoes } from './ConfigRevisoes';
+import { ExportarRelatorios } from './ExportarRelatorios';
+import { salvarArquivo } from '../../ui/arquivos';
 
-function baixar(conteudo: string, nome: string) {
-  const url = URL.createObjectURL(new Blob([conteudo], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = nome;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function baixarBackupAtual() {
-  baixar(JSON.stringify(await gerarBackup()), nomeArquivoBackup());
+/** Gera o backup e entrega o arquivo; devolve o caminho quando salvo pelo app de computador. */
+async function baixarBackupAtual(): Promise<string | null> {
+  return salvarArquivo(JSON.stringify(await gerarBackup()), nomeArquivoBackup(), 'application/json');
 }
 
 export function ConfiguracoesPagina() {
@@ -54,11 +48,11 @@ export function ConfiguracoesPagina() {
     if (!pendente) return;
     try {
       // Cópia de segurança do estado atual antes de qualquer restauração.
-      await baixarBackupAtual();
+      const copia = await baixarBackupAtual();
       const r = await restaurarBackup(pendente.arquivo, modo);
       setMensagem({
         tipo: 'sucesso',
-        texto: `Backup restaurado: ${r.inseridos} registros inseridos, ${r.atualizados} atualizados, ${r.ignorados} mantidos como estavam. Uma cópia do estado anterior foi baixada.`,
+        texto: `Backup restaurado: ${r.inseridos} registros inseridos, ${r.atualizados} atualizados, ${r.ignorados} mantidos como estavam. Uma cópia do estado anterior foi ${copia ? `salva em ${copia}` : 'baixada'}.`,
       });
     } catch (e) {
       setMensagem({ tipo: 'erro', texto: `Falha ao restaurar: ${e instanceof Error ? e.message : String(e)}. Nada foi alterado.` });
@@ -92,6 +86,8 @@ export function ConfiguracoesPagina() {
 
         <ConfigRevisoes />
 
+        <ExportarRelatorios />
+
         <Card>
           <h2 className="font-semibold">Backup e restauração</h2>
           <p className="mt-1 text-sm text-suave">
@@ -100,7 +96,14 @@ export function ConfiguracoesPagina() {
             (pendrive, Google Drive etc.).
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Botao variante="primario" onClick={async () => { await baixarBackupAtual(); setMensagem({ tipo: 'sucesso', texto: 'Backup gerado e baixado.' }); }}>
+            <Botao variante="primario" onClick={async () => {
+              try {
+                const c = await baixarBackupAtual();
+                setMensagem({ tipo: 'sucesso', texto: c ? `Backup salvo em ${c}` : 'Backup gerado e baixado.' });
+              } catch (e) {
+                setMensagem({ tipo: 'erro', texto: `Não foi possível salvar o backup: ${e instanceof Error ? e.message : String(e)}` });
+              }
+            }}>
               <Download size={16} /> Fazer backup agora
             </Botao>
             <Botao onClick={() => entrada.current?.click()}>

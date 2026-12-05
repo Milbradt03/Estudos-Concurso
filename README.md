@@ -35,7 +35,41 @@ npm test           # testes automatizados
 npm run typecheck  # verificação de tipos
 npm run build      # versão de produção em dist/
 npm run preview    # serve a versão de produção
+npm run desktop:dev    # app de computador em modo de desenvolvimento (precisa de Rust)
+npm run desktop:build  # gera o instalador do sistema atual
 ```
+
+## Instalar
+
+### Celular e computador (app instalável / PWA)
+
+O sistema é um PWA: depois de publicado num endereço `https`, pode ser instalado e funciona
+sem internet (o service worker guarda o app; os dados já ficam no aparelho).
+
+- **Android (Chrome):** abra o endereço → menu ⋮ → *Instalar app* (ou *Adicionar à tela inicial*).
+- **iPhone/iPad (Safari):** abra o endereço → Compartilhar → *Adicionar à Tela de Início*.
+- **Computador (Chrome/Edge):** ícone de instalar na barra de endereço.
+
+Para publicar: `npm run build` gera a pasta `dist/`, que pode ser servida por qualquer
+hospedagem estática com https (Netlify, Vercel ou Cloudflare Pages conectados a este
+repositório, por exemplo). Cada aparelho tem o próprio banco local; para ter os mesmos dados
+em todos, use backup/restauração (ou a sincronização na nuvem, quando ativada).
+
+### App de computador (Windows, macOS, Linux)
+
+Feito com [Tauri](https://tauri.app) (pasta `src-tauri/`). Para gerar os instaladores sem instalar
+nada: no GitHub, abra **Actions → Instaladores desktop → Run workflow**. Ao terminar, os arquivos
+ficam num rascunho em **Releases**: `.msi`/`-setup.exe` (Windows), `.dmg` (macOS), `.AppImage`/`.deb`
+(Linux). Os instaladores não são assinados digitalmente: o Windows pode mostrar o aviso do
+SmartScreen (*Mais informações → Executar assim mesmo*) e o macOS pede para abrir pelo clique
+direito → *Abrir* na primeira vez. No app de computador, backups e relatórios são salvos na pasta
+Downloads.
+
+## Exportar relatórios
+
+Em Configurações → *Exportar relatórios*: planilha Excel (uma aba por relatório) ou PDF com
+resumo e Índice de Preparação, edital verticalizado, "o que estudar agora", horas, questões,
+revisões, simulados e diário do concurso selecionado. Os números são os mesmos das telas.
 
 ## Importar o edital
 
