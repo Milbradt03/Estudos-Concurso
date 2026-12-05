@@ -15,10 +15,10 @@ import { questoesDoConcurso } from '../../core/dados/questoes';
 import { hojeIso } from '../../core/calculos/datas';
 import { somarDias } from '../../core/calculos/revisoes';
 import { cx } from '../../ui/componentes';
+import { proximoSimulado, simuladosDoConcurso } from '../../core/dados/simulados';
+import { progressoMetas } from '../../core/dados/metas';
 
 const INDICADORES_FUTUROS: [string, number][] = [
-  ['Próximo simulado', 5],
-  ['Metas semanais', 5],
   ['Índice de preparação', 6],
 ];
 
@@ -41,7 +41,10 @@ export function DashboardPagina() {
     const desempenho = resumir(questoes, banca?.regra_pontuacao ?? { acerto: 1, erro: 0, branco: 0 });
     const horas = { total: totalSegundos(sessoes), semana: totalSegundos(sessoes.filter((s) => noPeriodo(s, periodoSemana()))) };
     const edital = topicos.length ? somarMetricas(topicos.filter((t) => !t.parent_id).map((t) => metricas.get(t.id)!)) : null;
-    return { banca, provas, regra, edital, horas, rev, desempenho };
+    const simulados = await simuladosDoConcurso(ativo.id);
+    const proximo = proximoSimulado(simulados);
+    const metas = await progressoMetas(ativo.id, periodoSemana());
+    return { banca, provas, regra, edital, horas, rev, desempenho, proximo, metas };
   }, [ativo?.id, ativo?.versao]);
 
   if (ativo === undefined) return null;
@@ -124,6 +127,27 @@ export function DashboardPagina() {
           <p className="text-sm text-suave">Revisões pendentes</p>
           <p className={cx('mt-1 text-2xl font-semibold tabular-nums', (detalhes?.rev.atrasadas ?? 0) > 0 && 'text-negativo')}>{(detalhes?.rev.atrasadas ?? 0) + (detalhes?.rev.hoje ?? 0)}</p>
           <p className="mt-1 text-xs text-suave">{detalhes?.rev.atrasadas ?? 0} {detalhes?.rev.atrasadas === 1 ? 'atrasada' : 'atrasadas'} · {detalhes?.rev.hoje ?? 0} hoje · {detalhes?.rev.semana ?? 0} nos próximos 7 dias · <Link className="text-info underline" to="/revisoes">abrir</Link></p>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <Card>
+          <p className="text-sm text-suave">Próximo simulado</p>
+          {detalhes?.proximo ? (
+            <>
+              <p className="mt-1 text-2xl font-semibold">{formatarData(detalhes.proximo.data_prevista)}</p>
+              <p className="mt-1 text-xs text-suave">{detalhes.proximo.nome}{detalhes.proximo.data_prevista < hojeIso() ? ' · atrasado' : ''} · <Link className="text-info underline" to="/simulados">abrir</Link></p>
+            </>
+          ) : <p className="mt-1 text-sm text-suave">Nenhum agendado. <Link className="text-info underline" to="/simulados">Agendar</Link></p>}
+        </Card>
+        <Card>
+          <p className="text-sm text-suave">Metas da semana</p>
+          {detalhes?.metas.length ? (
+            <>
+              <p className="mt-1 text-2xl font-semibold tabular-nums">{detalhes.metas.filter((m) => m.pct >= 100).length} de {detalhes.metas.length}</p>
+              <p className="mt-1 text-xs text-suave">cumpridas · média {(detalhes.metas.reduce((a, m) => a + m.pct, 0) / detalhes.metas.length).toFixed(0)}% · <Link className="text-info underline" to="/metas">abrir</Link></p>
+            </>
+          ) : <p className="mt-1 text-sm text-suave">Nenhuma meta definida. <Link className="text-info underline" to="/metas">Definir metas</Link></p>}
         </Card>
       </div>
 

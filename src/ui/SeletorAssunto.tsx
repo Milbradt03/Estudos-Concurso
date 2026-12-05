@@ -24,8 +24,8 @@ export interface Assunto {
 }
 
 /** Seleção de disciplina e tópico/subtópico do concurso, ligada ao edital verticalizado. */
-export function SeletorAssunto({ concursoId, valor, aoMudar, desabilitado, topicoOpcional }: {
-  concursoId: string; valor: Assunto; aoMudar: (a: Assunto) => void; desabilitado?: boolean; topicoOpcional?: boolean;
+export function SeletorAssunto({ concursoId, valor, aoMudar, desabilitado, topicoOpcional, disciplinaOpcional }: {
+  concursoId: string; valor: Assunto; aoMudar: (a: Assunto) => void; desabilitado?: boolean; topicoOpcional?: boolean; disciplinaOpcional?: boolean;
 }) {
   const dados = useLiveQuery(async () => ({
     disciplinas: await disciplinasDoConcurso(concursoId),
@@ -34,15 +34,15 @@ export function SeletorAssunto({ concursoId, valor, aoMudar, desabilitado, topic
   const lista = dados && valor.disciplina_id ? topicosEmArvore(dados.topicos, valor.disciplina_id) : [];
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      <Campo rotulo="Disciplina *">
+      <Campo rotulo={disciplinaOpcional ? 'Disciplina' : 'Disciplina *'}>
         <Selecao disabled={desabilitado} value={valor.disciplina_id} onChange={(e) => aoMudar({ disciplina_id: e.target.value, topico_id: null })}>
-          <option value="">Selecione…</option>
+          <option value="">{disciplinaOpcional ? 'Nenhuma (anotação geral)' : 'Selecione…'}</option>
           {dados?.disciplinas.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
         </Selecao>
       </Campo>
       <Campo rotulo={lista.length && !topicoOpcional ? 'Tópico ou subtópico *' : 'Tópico ou subtópico'}>
         <Selecao disabled={desabilitado || !lista.length} value={valor.topico_id ?? ''} onChange={(e) => aoMudar({ ...valor, topico_id: e.target.value || null })}>
-          <option value="">{!lista.length ? 'Disciplina sem tópicos' : topicoOpcional ? 'Vários tópicos / disciplina inteira' : 'Selecione…'}</option>
+          <option value="">{!valor.disciplina_id ? '—' : !lista.length ? 'Disciplina sem tópicos' : topicoOpcional ? 'Vários tópicos / disciplina inteira' : 'Selecione…'}</option>
           {lista.map((t) => (
             <option key={t.id} value={t.id}>{`${'  '.repeat(t.nivel - 1)}${t.codigo} ${t.titulo.length > 90 ? `${t.titulo.slice(0, 90)}…` : t.titulo}`}</option>
           ))}

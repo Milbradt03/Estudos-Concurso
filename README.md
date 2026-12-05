@@ -7,7 +7,7 @@ metas, diário, diagnóstico de desempenho e Índice de Preparação.
 Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
 entre navegador, celular e desktop.
 
-## Situação atual: etapa 4 de 7
+## Situação atual: etapa 5 de 7
 
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
@@ -15,8 +15,8 @@ entre navegador, celular e desktop.
 | 2 | Importação do edital em PDF e edital verticalizado | Concluída |
 | 3 | Cronômetro e horas estudadas | Concluída |
 | 4 | Questões e revisões espaçadas | Concluída |
-| 5 | Simulados, metas e diário | Próxima |
-| 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | — |
+| 5 | Simulados, metas e diário | Concluída |
+| 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | Próxima |
 | 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | — |
 
 ## Como rodar
@@ -86,6 +86,24 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
 - Revisão vencida muda o tópico para "Revisão pendente"; concluída, para "Revisado".
 - Avisos: contador no menu, cartão no painel e, se ativado em Configurações, uma notificação do
   navegador por dia.
+
+## Simulados
+
+- Agende um simulado ou uma série semanal (ex.: 8 sábados seguidos). Simulados podem ser
+  adiados, editados ou cancelados; os atrasados continuam na lista até você registrar ou cancelar.
+- O resultado é informado por disciplina (certos, errados, em branco). A nota líquida é
+  calculada pela regra da banca para cada disciplina, para cada prova (P1, P2) e no total.
+- Os mínimos do edital (INSS 2022: P1 ≥ 10, P2 ≥ 21, total ≥ 36) só são conferidos quando o
+  simulado tem exatamente o número de itens de cada prova; em simulados menores aparece
+  "não se aplica", para não comparar notas de tamanhos diferentes.
+
+## Metas, planejamento e diário
+
+- Metas semanais (segunda a domingo) de horas, questões, revisões e simulados, gerais ou por
+  disciplina, com o progresso calculado dos registros reais. Dá para ver semanas anteriores.
+- Horas planejadas por dia da semana, comparadas com as horas estudadas em cada dia.
+- Diário: anotações por data e tipo (aprendi, difícil, dúvida, reforçar…), ligadas opcionalmente
+  a disciplina e tópico, com busca que ignora acentos e filtros por tipo e disciplina.
 
 ## Onde ficam os dados
 
