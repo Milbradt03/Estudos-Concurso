@@ -139,6 +139,7 @@ function maximo(v: (string | null)[]): string | null {
 }
 
 export function formatarHoras(segundos: number): string {
+  if (segundos > 0 && segundos < 60) return '<1min';
   const h = Math.floor(segundos / 3600);
   const m = Math.floor((segundos % 3600) / 60);
   return h ? `${h}h${String(m).padStart(2, '0')}` : `${m}min`;

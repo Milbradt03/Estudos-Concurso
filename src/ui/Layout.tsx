@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Menu, Moon, Sun } from 'lucide-react';
+import { Menu, Moon, Sun, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { db } from '../core/dados/db';
@@ -9,6 +9,22 @@ import { aplicarTema, temaAtual, type Tema } from './tema';
 import { Botao, cx, Selecao } from './componentes';
 import { ICONE_APP, MENU } from './navegacao';
 import { useConcursoAtivo } from './useConcursoAtivo';
+import { useSessaoAberta } from '../modulos/cronometro/useSessaoAberta';
+import { useAgora } from './useAgora';
+import { duracaoEfetiva, formatarRelogio } from '../core/calculos/cronometro';
+
+/** Indicador do cronômetro no topo, visível em qualquer aba. */
+function IndicadorCronometro() {
+  const aberta = useSessaoAberta();
+  const rodando = aberta?.sessao.estado === 'em_andamento';
+  const agora = useAgora(!!rodando);
+  if (!aberta) return null;
+  return (
+    <NavLink to="/cronometro" className={cx('flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium tabular-nums', rodando ? 'bg-info/15 text-info' : 'bg-alerta/15 text-alerta')} title={rodando ? 'Sessão em andamento' : 'Sessão pausada'}>
+      <Timer size={15} /> {formatarRelogio(duracaoEfetiva(aberta.eventos, agora))}
+    </NavLink>
+  );
+}
 
 export function Layout() {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -87,6 +103,7 @@ export function Layout() {
               </Botao>
             )}
           </div>
+          <IndicadorCronometro />
           <Botao
             variante="fantasma"
             className="px-2"
