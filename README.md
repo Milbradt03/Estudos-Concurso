@@ -7,15 +7,15 @@ metas, diário, diagnóstico de desempenho e Índice de Preparação.
 Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
 entre navegador, celular e desktop.
 
-## Situação atual: etapa 3 de 7
+## Situação atual: etapa 4 de 7
 
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
 | 1 | Fundação: tema escuro/claro, menu, banco local, concursos e bancas, backup | Concluída |
 | 2 | Importação do edital em PDF e edital verticalizado | Concluída |
 | 3 | Cronômetro e horas estudadas | Concluída |
-| 4 | Questões e revisões espaçadas | Próxima |
-| 5 | Simulados, metas e diário | — |
+| 4 | Questões e revisões espaçadas | Concluída |
+| 5 | Simulados, metas e diário | Próxima |
 | 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | — |
 | 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | — |
 
@@ -62,6 +62,30 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
   tópico, distribuição diária, por dia da semana, evolução mensal, comparação de períodos e a
   proporção de horas de cada disciplina frente ao tamanho dela no edital.
 - Sessões que passam da meia-noite contam no dia em que começaram.
+
+## Questões
+
+- Cada lançamento informa disciplina (tópico opcional), banca, origem, data, acertos, erros e
+  em branco; o total é a soma, então nunca fica inconsistente.
+- O aproveitamento líquido segue a regra da banca do concurso. No CEBRASPE um erro anula um
+  acerto: 6 certas, 3 erradas e 1 em branco dão (6 − 3) ÷ 10 = 30%.
+- Por disciplina e por tópico, resultados com menos de 10 questões aparecem marcados como
+  "poucos dados" e não recebem cor de avaliação.
+
+## Revisões espaçadas
+
+- O primeiro estudo de um tópico (sessão no cronômetro, lançamento manual ou marcar como
+  Estudado no edital) cria as revisões. Padrão: 7, 14, 24, 34, 44 e 54 dias, todos contados a
+  partir do primeiro estudo; uma revisão feita com atraso não empurra as seguintes.
+- Se você lançar depois uma sessão com data anterior, as revisões ainda não feitas são
+  reagendadas a partir dela.
+- Os intervalos são editáveis por concurso em Configurações → Revisões espaçadas, com opção de
+  reagendar as pendentes.
+- Ao concluir uma revisão você pode informar questões resolvidas: elas viram um lançamento na
+  aba Questões (origem "Revisão N") e o percentual fica no histórico da revisão.
+- Revisão vencida muda o tópico para "Revisão pendente"; concluída, para "Revisado".
+- Avisos: contador no menu, cartão no painel e, se ativado em Configurações, uma notificação do
+  navegador por dia.
 
 ## Onde ficam os dados
 

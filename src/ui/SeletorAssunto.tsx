@@ -24,8 +24,8 @@ export interface Assunto {
 }
 
 /** Seleção de disciplina e tópico/subtópico do concurso, ligada ao edital verticalizado. */
-export function SeletorAssunto({ concursoId, valor, aoMudar, desabilitado }: {
-  concursoId: string; valor: Assunto; aoMudar: (a: Assunto) => void; desabilitado?: boolean;
+export function SeletorAssunto({ concursoId, valor, aoMudar, desabilitado, topicoOpcional }: {
+  concursoId: string; valor: Assunto; aoMudar: (a: Assunto) => void; desabilitado?: boolean; topicoOpcional?: boolean;
 }) {
   const dados = useLiveQuery(async () => ({
     disciplinas: await disciplinasDoConcurso(concursoId),
@@ -40,9 +40,9 @@ export function SeletorAssunto({ concursoId, valor, aoMudar, desabilitado }: {
           {dados?.disciplinas.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
         </Selecao>
       </Campo>
-      <Campo rotulo={lista.length ? 'Tópico ou subtópico *' : 'Tópico'}>
+      <Campo rotulo={lista.length && !topicoOpcional ? 'Tópico ou subtópico *' : 'Tópico ou subtópico'}>
         <Selecao disabled={desabilitado || !lista.length} value={valor.topico_id ?? ''} onChange={(e) => aoMudar({ ...valor, topico_id: e.target.value || null })}>
-          <option value="">{lista.length ? 'Selecione…' : 'Disciplina sem tópicos'}</option>
+          <option value="">{!lista.length ? 'Disciplina sem tópicos' : topicoOpcional ? 'Vários tópicos / disciplina inteira' : 'Selecione…'}</option>
           {lista.map((t) => (
             <option key={t.id} value={t.id}>{`${'  '.repeat(t.nivel - 1)}${t.codigo} ${t.titulo.length > 90 ? `${t.titulo.slice(0, 90)}…` : t.titulo}`}</option>
           ))}

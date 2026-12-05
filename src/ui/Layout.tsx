@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Menu, Moon, Sun, Timer } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { db } from '../core/dados/db';
 import { selecionarConcurso } from '../core/dados/concursos';
@@ -11,6 +11,8 @@ import { ICONE_APP, MENU } from './navegacao';
 import { useConcursoAtivo } from './useConcursoAtivo';
 import { useSessaoAberta } from '../modulos/cronometro/useSessaoAberta';
 import { useAgora } from './useAgora';
+import { avisarRevisoes } from './notificacoes';
+import { useResumoRevisoes } from './useResumoRevisoes';
 import { duracaoEfetiva, formatarRelogio } from '../core/calculos/cronometro';
 
 /** Indicador do cronômetro no topo, visível em qualquer aba. */
@@ -31,6 +33,9 @@ export function Layout() {
   const [tema, setTema] = useState<Tema>(temaAtual());
   const ativo = useConcursoAtivo();
   const navegar = useNavigate();
+  const revisoes = useResumoRevisoes(ativo?.id);
+  const pendentesRevisao = (revisoes?.atrasadas ?? 0) + (revisoes?.hoje ?? 0);
+  useEffect(() => { if (revisoes) avisarRevisoes(revisoes.atrasadas, revisoes.hoje); }, [revisoes?.atrasadas, revisoes?.hoje]);
   const concursos = useLiveQuery(async () => ativos(await db.concursos.toArray()).filter((c) => c.status === 'ativo'), []);
 
   const alternarTema = () => {
@@ -67,9 +72,18 @@ export function Layout() {
               }
             >
               <Icone size={18} />
-              <span>
+              <span className="flex-1">
                 {i + 1}. {rotulo}
               </span>
+              {caminho === '/revisoes' && pendentesRevisao > 0 && (
+                <span
+                  className={cx('rounded-full px-1.5 text-xs font-semibold', revisoes?.atrasadas ? 'bg-negativo/20 text-negativo' : 'bg-alerta/20 text-alerta')}
+                  title={`${revisoes?.atrasadas ?? 0} atrasadas, ${revisoes?.hoje ?? 0} para hoje`}
+                  aria-label={`${pendentesRevisao} revisões pendentes`}
+                >
+                  {pendentesRevisao}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
