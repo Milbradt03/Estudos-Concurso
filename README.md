@@ -7,14 +7,14 @@ metas, diário, diagnóstico de desempenho e Índice de Preparação.
 Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
 entre navegador, celular e desktop.
 
-## Situação atual: etapa 2 de 7
+## Situação atual: etapa 3 de 7
 
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
 | 1 | Fundação: tema escuro/claro, menu, banco local, concursos e bancas, backup | Concluída |
 | 2 | Importação do edital em PDF e edital verticalizado | Concluída |
-| 3 | Cronômetro e horas estudadas | Próxima |
-| 4 | Questões e revisões espaçadas | — |
+| 3 | Cronômetro e horas estudadas | Concluída |
+| 4 | Questões e revisões espaçadas | Próxima |
 | 5 | Simulados, metas e diário | — |
 | 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | — |
 | 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | — |
@@ -48,6 +48,20 @@ a numeração 15.4 repetida no edital do INSS 2022). Para PDFs digitalizados, co
 
 No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subtópicos
 (teste automatizado em `src/core/edital/parser.test.ts`).
+
+## Cronômetro e horas
+
+- O cronômetro exige disciplina e tópico do edital do concurso selecionado. Cada ação
+  (iniciar, pausar, continuar, finalizar, descartar) é gravada na hora no banco local, então
+  a sessão sobrevive a fechar o navegador, recarregar a página ou ficar sem internet.
+- A duração efetiva soma só os trechos em andamento: o tempo pausado nunca conta.
+- Só uma sessão pode ficar aberta por vez; o relógio aparece no topo de todas as abas.
+- Sessões podem ser lançadas e corrigidas manualmente (com tempo efetivo para descontar pausas);
+  toda correção fica registrada na auditoria.
+- Na aba Horas: hoje, semana (segunda a domingo), mês, total, por concurso, por disciplina e
+  tópico, distribuição diária, por dia da semana, evolução mensal, comparação de períodos e a
+  proporção de horas de cada disciplina frente ao tamanho dela no edital.
+- Sessões que passam da meia-noite contam no dia em que começaram.
 
 ## Onde ficam os dados
 

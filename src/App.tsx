@@ -5,13 +5,15 @@ import { ConcursosPagina } from './modulos/concursos/ConcursosPagina';
 import { ConfiguracoesPagina } from './modulos/config/ConfiguracoesPagina';
 import { DashboardPagina } from './modulos/dashboard/DashboardPagina';
 import { EditalPagina } from './modulos/edital/EditalPagina';
+import { CronometroPagina } from './modulos/cronometro/CronometroPagina';
+import { HorasPagina } from './modulos/horas/HorasPagina';
 import { ImportarEditalPagina } from './modulos/edital/ImportarEditalPagina';
 import { EmConstrucao } from './modulos/placeholder/EmConstrucao';
 import { Aviso } from './ui/componentes';
 import { Layout } from './ui/Layout';
 import { MENU } from './ui/navegacao';
 
-const IMPLEMENTADAS = new Set(['/', '/concursos', '/edital', '/configuracoes']);
+const IMPLEMENTADAS = new Set(['/', '/concursos', '/edital', '/cronometro', '/horas', '/configuracoes']);
 
 export function App() {
   const [erro, setErro] = useState<string | null>(null);
@@ -41,6 +43,8 @@ export function App() {
           <Route path="concursos" element={<ConcursosPagina />} />
           <Route path="edital" element={<EditalPagina />} />
           <Route path="edital/importar" element={<ImportarEditalPagina />} />
+          <Route path="cronometro" element={<CronometroPagina />} />
+          <Route path="horas" element={<HorasPagina />} />
           <Route path="configuracoes" element={<ConfiguracoesPagina />} />
           {MENU.filter((m) => !IMPLEMENTADAS.has(m.caminho)).map((m) => (
             <Route key={m.caminho} path={m.caminho.slice(1)} element={<EmConstrucao />} />

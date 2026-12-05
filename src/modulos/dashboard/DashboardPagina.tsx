@@ -6,12 +6,12 @@ import { diasAte, formatarData } from '../../core/calculos/datas';
 import { calcularMetricas, somarMetricas } from '../../core/calculos/progresso';
 import { topicosDoConcurso } from '../../core/dados/edital';
 import { BarraProgresso } from '../../ui/BarraProgresso';
+import { noPeriodo, periodoSemana, sessoesValidas, totalSegundos } from '../../core/calculos/horas';
+import { formatarHoras } from '../../core/calculos/progresso';
 import { Botao, Card, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 
 const INDICADORES_FUTUROS: [string, number][] = [
-  ['Horas estudadas', 3],
-  ['Horas na semana', 3],
   ['Questões resolvidas', 4],
   ['Acertos', 4],
   ['Revisões pendentes', 4],
@@ -28,9 +28,11 @@ export function DashboardPagina() {
     const provas = ativos(await db.provas_config.where('concurso_id').equals(ativo.id).toArray()).sort((a, b) => a.ordem - b.ordem);
     const regra = await db.concurso_regras.where('concurso_id').equals(ativo.id).first();
     const topicos = await topicosDoConcurso(ativo.id);
-    const metricas = calcularMetricas({ topicos, sessoes: [], revisoes: [], questoes: [] });
+    const sessoes = sessoesValidas(await db.sessoes_estudo.where('concurso_id').equals(ativo.id).toArray());
+    const metricas = calcularMetricas({ topicos, sessoes, revisoes: [], questoes: [] });
+    const horas = { total: totalSegundos(sessoes), semana: totalSegundos(sessoes.filter((s) => noPeriodo(s, periodoSemana()))) };
     const edital = topicos.length ? somarMetricas(topicos.filter((t) => !t.parent_id).map((t) => metricas.get(t.id)!)) : null;
-    return { banca, provas, regra, edital };
+    return { banca, provas, regra, edital, horas };
   }, [ativo?.id, ativo?.versao]);
 
   if (ativo === undefined) return null;
@@ -79,6 +81,19 @@ export function DashboardPagina() {
           <p className="mt-1 text-xs text-suave">
             {detalhes?.provas.filter((p) => p.nota_minima !== null).map((p) => `${p.nome.split(' ')[0]} ≥ ${p.nota_minima}`).join(' · ') || 'Sem mínimo por prova'}
           </p>
+        </Card>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <Card>
+          <p className="text-sm text-suave">Horas estudadas (total)</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(detalhes?.horas.total ?? 0)}</p>
+          <p className="mt-1 text-xs text-suave"><Link className="text-info underline" to="/horas">ver detalhes</Link></p>
+        </Card>
+        <Card>
+          <p className="text-sm text-suave">Horas nesta semana</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{formatarHoras(detalhes?.horas.semana ?? 0)}</p>
+          <p className="mt-1 text-xs text-suave">semana de segunda a domingo · <Link className="text-info underline" to="/cronometro">abrir cronômetro</Link></p>
         </Card>
       </div>
 

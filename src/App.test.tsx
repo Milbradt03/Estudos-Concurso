@@ -52,9 +52,9 @@ describe('fluxo de concursos na interface', () => {
   });
 
   it('abas futuras informam a etapa em que serão liberadas', async () => {
-    window.location.hash = '#/cronometro';
+    window.location.hash = '#/questoes';
     render(<App />);
-    expect(await screen.findByText('Disponível na etapa 3')).toBeInTheDocument();
+    expect(await screen.findByText('Disponível na etapa 4')).toBeInTheDocument();
     expect(screen.getAllByRole('link')).toHaveLength(12);
   });
 });
