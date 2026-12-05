@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { db } from '../../core/dados/db';
 import { ativos } from '../../core/dados/repositorio';
 import { diasAte, formatarData } from '../../core/calculos/datas';
+import { calcularMetricas, somarMetricas } from '../../core/calculos/progresso';
+import { topicosDoConcurso } from '../../core/dados/edital';
+import { BarraProgresso } from '../../ui/BarraProgresso';
 import { Botao, Card, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 
 const INDICADORES_FUTUROS: [string, number][] = [
-  ['Conclusão do edital', 2],
   ['Horas estudadas', 3],
   ['Horas na semana', 3],
   ['Questões resolvidas', 4],
@@ -25,7 +27,10 @@ export function DashboardPagina() {
     const banca = await db.bancas.get(ativo.banca_id);
     const provas = ativos(await db.provas_config.where('concurso_id').equals(ativo.id).toArray()).sort((a, b) => a.ordem - b.ordem);
     const regra = await db.concurso_regras.where('concurso_id').equals(ativo.id).first();
-    return { banca, provas, regra };
+    const topicos = await topicosDoConcurso(ativo.id);
+    const metricas = calcularMetricas({ topicos, sessoes: [], revisoes: [], questoes: [] });
+    const edital = topicos.length ? somarMetricas(topicos.filter((t) => !t.parent_id).map((t) => metricas.get(t.id)!)) : null;
+    return { banca, provas, regra, edital };
   }, [ativo?.id, ativo?.versao]);
 
   if (ativo === undefined) return null;
@@ -76,6 +81,21 @@ export function DashboardPagina() {
           </p>
         </Card>
       </div>
+
+      <Card className="mt-4">
+        <div className="flex items-baseline justify-between">
+          <p className="font-medium">Conclusão do edital</p>
+          {detalhes?.edital && <p className="text-2xl font-semibold">{detalhes.edital.conclusao.toFixed(0)}%</p>}
+        </div>
+        {detalhes?.edital ? (
+          <>
+            <BarraProgresso valor={detalhes.edital.conclusao} className="mt-2" rotulo="Conclusão do edital" />
+            <p className="mt-2 text-xs text-suave">{detalhes.edital.folhasConcluidas} de {detalhes.edital.folhas} assuntos estudados · <Link className="text-info underline" to="/edital">abrir edital verticalizado</Link></p>
+          </>
+        ) : (
+          <p className="mt-2 text-sm text-suave">O edital ainda não foi cadastrado. <Link className="text-info underline" to="/edital/importar">Importar o PDF do edital</Link></p>
+        )}
+      </Card>
 
       <h2 className="mb-3 mt-8 text-sm font-medium uppercase tracking-wide text-suave">Indicadores das próximas etapas</h2>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">

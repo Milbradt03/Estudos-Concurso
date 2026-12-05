@@ -7,13 +7,13 @@ metas, diário, diagnóstico de desempenho e Índice de Preparação.
 Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
 entre navegador, celular e desktop.
 
-## Situação atual: etapa 1 de 7
+## Situação atual: etapa 2 de 7
 
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
 | 1 | Fundação: tema escuro/claro, menu, banco local, concursos e bancas, backup | Concluída |
-| 2 | Importação do edital em PDF e edital verticalizado | Próxima |
-| 3 | Cronômetro e horas estudadas | — |
+| 2 | Importação do edital em PDF e edital verticalizado | Concluída |
+| 3 | Cronômetro e horas estudadas | Próxima |
 | 4 | Questões e revisões espaçadas | — |
 | 5 | Simulados, metas e diário | — |
 | 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | — |
@@ -36,6 +36,18 @@ npm run typecheck  # verificação de tipos
 npm run build      # versão de produção em dist/
 npm run preview    # serve a versão de produção
 ```
+
+## Importar o edital
+
+Em **Edital verticalizado → Importar edital (PDF)**, escolha o PDF. O arquivo é lido no próprio
+aparelho: o sistema localiza o conteúdo programático (blocos "CONHECIMENTOS ..."), separa as
+disciplinas (nomes em maiúsculas seguidos de dois-pontos) e os tópicos numerados (1, 1.1, 1.1.1),
+ignorando números de leis e anos. Tudo aparece numa tela de conferência, ao lado do texto
+original, para corrigir antes de salvar. Avisos indicam o que precisa de atenção (por exemplo,
+a numeração 15.4 repetida no edital do INSS 2022). Para PDFs digitalizados, cole o texto.
+
+No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subtópicos
+(teste automatizado em `src/core/edital/parser.test.ts`).
 
 ## Onde ficam os dados
 
