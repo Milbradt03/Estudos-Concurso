@@ -25,20 +25,20 @@ export class ErroBackup extends Error {}
 
 const MARCA_BYTES = '__bytes_base64__';
 
-function bytesParaJson(buf: Uint8Array) {
+export function bytesParaJson(buf: Uint8Array) {
   let bin = '';
   for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
   return { [MARCA_BYTES]: btoa(bin) };
 }
 
-function jsonParaBytes(v: { [MARCA_BYTES]: string }): Uint8Array {
+export function jsonParaBytes(v: { [MARCA_BYTES]: string }): Uint8Array {
   const bin = atob(v[MARCA_BYTES]);
   const buf = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   return buf;
 }
 
-function ehBytesSerializados(v: unknown): v is { [MARCA_BYTES]: string } {
+export function ehBytesSerializados(v: unknown): v is { [MARCA_BYTES]: string } {
   return typeof v === 'object' && v !== null && MARCA_BYTES in v;
 }
 

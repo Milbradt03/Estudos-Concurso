@@ -222,7 +222,7 @@ export interface Auditoria {
   id: string;
   tabela: string;
   registro_id: string;
-  acao: 'criar' | 'atualizar' | 'excluir' | 'restaurar';
+  acao: 'criar' | 'atualizar' | 'excluir' | 'restaurar' | 'sincronizar';
   antes: unknown;
   depois: unknown;
   instante: string;
