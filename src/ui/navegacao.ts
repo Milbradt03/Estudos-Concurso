@@ -12,7 +12,7 @@ export interface ItemMenu {
 }
 
 export const MENU: ItemMenu[] = [
-  { caminho: '/', rotulo: 'Dashboard', icone: LayoutDashboard, etapa: 1 },
+  { caminho: '/', rotulo: 'Painel', icone: LayoutDashboard, etapa: 1 },
   { caminho: '/concursos', rotulo: 'Meus concursos', icone: BookOpenCheck, etapa: 1 },
   { caminho: '/edital', rotulo: 'Edital verticalizado', icone: FileText, etapa: 2 },
   { caminho: '/cronometro', rotulo: 'Cronômetro', icone: Timer, etapa: 3 },
