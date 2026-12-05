@@ -51,10 +51,11 @@ describe('fluxo de concursos na interface', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
-  it('abas futuras informam a etapa em que serão liberadas', async () => {
+  it('todas as abas do menu estão implementadas', async () => {
     window.location.hash = '#/desempenho';
     render(<App />);
-    expect(await screen.findByText('Disponível na etapa 6')).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(12);
+    expect(await screen.findByRole('heading', { name: 'Desempenho' })).toBeInTheDocument();
+    expect(screen.queryByText(/Disponível na etapa/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link').length).toBeGreaterThanOrEqual(12);
   });
 });

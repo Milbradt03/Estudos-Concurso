@@ -17,10 +17,9 @@ import { somarDias } from '../../core/calculos/revisoes';
 import { cx } from '../../ui/componentes';
 import { proximoSimulado, simuladosDoConcurso } from '../../core/dados/simulados';
 import { progressoMetas } from '../../core/dados/metas';
-
-const INDICADORES_FUTUROS: [string, number][] = [
-  ['Índice de preparação', 6],
-];
+import { carregarDiagnostico, registrarIndiceDoDia } from '../../core/dados/diagnostico';
+import { ItemRecomendacao } from '../desempenho/DesempenhoPagina';
+import { useEffect } from 'react';
 
 export function DashboardPagina() {
   const ativo = useConcursoAtivo();
@@ -46,6 +45,9 @@ export function DashboardPagina() {
     const metas = await progressoMetas(ativo.id, periodoSemana());
     return { banca, provas, regra, edital, horas, rev, desempenho, proximo, metas };
   }, [ativo?.id, ativo?.versao]);
+
+  const dg = useLiveQuery(async () => (ativo ? carregarDiagnostico(ativo.id) : null), [ativo?.id]);
+  useEffect(() => { if (ativo && dg) void registrarIndiceDoDia(ativo.id, dg.indice, dg.pesos); }, [ativo?.id, dg?.indice.valor]);
 
   if (ativo === undefined) return null;
   if (ativo === null) {
@@ -95,6 +97,33 @@ export function DashboardPagina() {
           </p>
         </Card>
       </div>
+
+      {dg && dg.topicos.length > 0 && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_1fr]">
+          <Card>
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="font-semibold">O que preciso estudar agora?</h2>
+              <Link className="text-xs text-info underline" to="/desempenho?aba=agora">ver lista completa</Link>
+            </div>
+            {dg.recomendacoes.length ? (
+              <ul className="divide-y divide-borda">{dg.recomendacoes.slice(0, 5).map((r) => <ItemRecomendacao key={r.topico.id} r={r} compacto />)}</ul>
+            ) : <p className="mt-2 text-sm text-suave">Nada pendente: assuntos estudados, praticados e revisões em dia.</p>}
+          </Card>
+          <Card>
+            <p className="text-sm text-suave">Índice de Preparação</p>
+            {dg.indice.valor === null ? (
+              <><p className="mt-1 text-2xl font-semibold">Dados insuficientes</p><p className="mt-1 text-xs text-suave">{dg.indice.motivo}</p></>
+            ) : (
+              <><p className="mt-1 text-4xl font-semibold tabular-nums">{dg.indice.valor.toFixed(0)}<span className="text-base font-normal text-suave"> / 100</span></p>
+                <BarraProgresso valor={dg.indice.valor} rotulo="Índice de Preparação" className="mt-2" /></>
+            )}
+            <p className="mt-2 text-xs text-suave">Indicador interno, não é previsão de aprovação. <Link className="text-info underline" to="/desempenho?aba=indice">ver componentes</Link></p>
+            <p className="mt-4 text-sm text-suave">Pontos fracos</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{dg.pontosFracos.length}</p>
+            <p className="mt-1 text-xs text-suave">assuntos com 10+ questões e menos de 60% de acertos · <Link className="text-info underline" to="/desempenho?aba=diagnostico">diagnóstico</Link></p>
+          </Card>
+        </div>
+      )}
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <Card>
@@ -165,16 +194,6 @@ export function DashboardPagina() {
           <p className="mt-2 text-sm text-suave">O edital ainda não foi cadastrado. <Link className="text-info underline" to="/edital/importar">Importar o PDF do edital</Link></p>
         )}
       </Card>
-
-      <h2 className="mb-3 mt-8 text-sm font-medium uppercase tracking-wide text-suave">Indicadores das próximas etapas</h2>
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {INDICADORES_FUTUROS.map(([nome, etapa]) => (
-          <div key={nome} className="rounded-lg border border-dashed border-borda p-3">
-            <p className="text-sm">{nome}</p>
-            <p className="mt-1 text-xs text-suave">Etapa {etapa}</p>
-          </div>
-        ))}
-      </div>
     </>
   );
 }

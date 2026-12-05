@@ -7,7 +7,7 @@ metas, diário, diagnóstico de desempenho e Índice de Preparação.
 Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
 entre navegador, celular e desktop.
 
-## Situação atual: etapa 5 de 7
+## Situação atual: etapa 6 de 7
 
 | Etapa | Conteúdo | Situação |
 | --- | --- | --- |
@@ -16,8 +16,8 @@ entre navegador, celular e desktop.
 | 3 | Cronômetro e horas estudadas | Concluída |
 | 4 | Questões e revisões espaçadas | Concluída |
 | 5 | Simulados, metas e diário | Concluída |
-| 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | Próxima |
-| 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | — |
+| 6 | Incidência da banca, diagnóstico, Índice de Preparação, dashboard completo | Concluída |
+| 7 | Login, sincronização na nuvem, PWA, instalador desktop, exportação PDF/Excel | Próxima |
 
 ## Como rodar
 
@@ -104,6 +104,22 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
 - Horas planejadas por dia da semana, comparadas com as horas estudadas em cada dia.
 - Diário: anotações por data e tipo (aprendi, difícil, dúvida, reforçar…), ligadas opcionalmente
   a disciplina e tópico, com busca que ignora acentos e filtros por tipo e disciplina.
+
+## Desempenho, incidência e Índice de Preparação
+
+- **Incidência da banca:** vem só de provas anteriores que você cadastra (banca, órgão, ano,
+  total de itens e link da fonte) e classifica por tópico do edital. Nada é estimado nem
+  importado de sites de questões. Abaixo de 30 itens classificados aparecem só as contagens,
+  marcadas como "dados insuficientes"; todo percentual vem acompanhado da amostra
+  ("12 de 240 itens em 2 provas").
+- **O que preciso estudar agora?** Ordem: revisões vencidas, pontos fracos (10+ questões e
+  menos de 60% de acertos), tópicos começados, tópicos estudados com menos de 10 questões e,
+  por fim, não iniciados na ordem do edital. A incidência só desempata quando há amostra.
+- **Índice de Preparação (0–100):** média ponderada de cobertura do edital (30), desempenho
+  líquido em questões (30, só com 30+ questões), revisões em dia (15), últimos 3 simulados (15)
+  e constância nos últimos 14 dias (10). Componentes sem dados ficam fora e os pesos são
+  reescalados; com menos de 2 componentes aparece "dados insuficientes". Os pesos são editáveis.
+  É um indicador interno, não uma previsão de aprovação.
 
 ## Onde ficam os dados
 
