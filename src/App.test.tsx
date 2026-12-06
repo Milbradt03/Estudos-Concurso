@@ -55,7 +55,6 @@ describe('fluxo de concursos na interface', () => {
     window.location.hash = '#/desempenho';
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Desempenho' })).toBeInTheDocument();
-    expect(screen.queryByText(/Disponível na etapa/)).not.toBeInTheDocument();
     expect(screen.getAllByRole('link').length).toBeGreaterThanOrEqual(12);
   });
 });

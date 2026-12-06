@@ -4,6 +4,12 @@ export function hojeIso(agora = new Date()): string {
   return `${agora.getFullYear()}-${p(agora.getMonth() + 1)}-${p(agora.getDate())}`;
 }
 
+/** Soma (ou subtrai) dias a uma data AAAA-MM-DD, no calendário local. */
+export function somarDias(dia: string, n: number): string {
+  const [a, m, d] = dia.split('-').map(Number);
+  return hojeIso(new Date(a, m - 1, d + n));
+}
+
 /** Dias corridos de hoje até a data (negativo se já passou). Usa datas locais, sem fuso. */
 export function diasAte(dataIso: string, agora = new Date()): number {
   const [a, m, d] = dataIso.split('-').map(Number);

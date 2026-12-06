@@ -1,11 +1,6 @@
-import { hojeIso } from './datas';
+import { hojeIso, somarDias } from './datas';
 
 /** Soma dias a uma data AAAA-MM-DD (calendário local). */
-export function somarDias(dia: string, n: number): string {
-  const [a, m, d] = dia.split('-').map(Number);
-  return hojeIso(new Date(a, m - 1, d + n));
-}
-
 /**
  * Datas das revisões contadas a partir da data do primeiro estudo.
  * Padrão: D+7, D+14, D+24, D+34, D+44, D+54. Uma revisão feita com atraso não desloca as seguintes.

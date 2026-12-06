@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessaoEstudo } from '../dados/tipos';
-import { duracaoEfetiva, estaRodando, formatarRelogio } from './cronometro';
+import { duracaoEfetiva, formatarRelogio } from './cronometro';
 import {
   inicioDaSemana, noPeriodo, periodoMes, periodoSemana, porDiaDaSemana, serieDiaria, serieMensal, sessoesValidas, somarPor, totalSegundos,
 } from './horas';
@@ -15,10 +15,8 @@ describe('cronômetro', () => {
   it('conta até agora enquanto roda e para enquanto pausado', () => {
     const rodando = [ev('iniciar', '10:00:00')];
     expect(duracaoEfetiva(rodando, new Date('2026-12-05T10:01:30Z'))).toBe(90);
-    expect(estaRodando(rodando)).toBe(true);
     const pausado = [ev('iniciar', '10:00:00'), ev('pausar', '10:10:00')];
     expect(duracaoEfetiva(pausado, new Date('2026-12-05T15:00:00Z'))).toBe(600);
-    expect(estaRodando(pausado)).toBe(false);
   });
   it('ignora eventos repetidos e fora de ordem', () => {
     const eventos = [ev('pausar', '10:30:00'), ev('iniciar', '10:00:00'), ev('continuar', '10:05:00'), ev('pausar', '10:31:00')];

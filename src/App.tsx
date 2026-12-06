@@ -1,7 +1,7 @@
-import { CicloPagina } from './modulos/ciclo/CicloPagina';
 import { useEffect, useState } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { garantirBancasPadrao } from './core/dados/concursos';
+import { CicloPagina } from './modulos/ciclo/CicloPagina';
 import { ConcursosPagina } from './modulos/concursos/ConcursosPagina';
 import { ConfiguracoesPagina } from './modulos/config/ConfiguracoesPagina';
 import { DashboardPagina } from './modulos/dashboard/DashboardPagina';
@@ -15,12 +15,8 @@ import { SimuladosPagina } from './modulos/simulados/SimuladosPagina';
 import { MetasPagina } from './modulos/metas/MetasPagina';
 import { DiarioPagina } from './modulos/diario/DiarioPagina';
 import { DesempenhoPagina } from './modulos/desempenho/DesempenhoPagina';
-import { EmConstrucao } from './modulos/placeholder/EmConstrucao';
 import { Aviso } from './ui/componentes';
 import { Layout } from './ui/Layout';
-import { MENU } from './ui/navegacao';
-
-const IMPLEMENTADAS = new Set(['/', '/concursos', '/edital', '/cronometro', '/horas', '/questoes', '/revisoes', '/simulados', '/desempenho', '/metas', '/diario', '/configuracoes']);
 
 export function App() {
   const [erro, setErro] = useState<string | null>(null);
@@ -60,9 +56,6 @@ export function App() {
           <Route path="diario" element={<DiarioPagina />} />
           <Route path="desempenho" element={<DesempenhoPagina />} />
           <Route path="configuracoes" element={<ConfiguracoesPagina />} />
-          {MENU.filter((m) => !IMPLEMENTADAS.has(m.caminho)).map((m) => (
-            <Route key={m.caminho} path={m.caminho.slice(1)} element={<EmConstrucao />} />
-          ))}
         </Route>
       </Routes>
     </HashRouter>

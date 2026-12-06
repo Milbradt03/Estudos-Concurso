@@ -38,12 +38,6 @@ export function percentualAcertos(r: Resultado): number | null {
   return (r.acertos / r.total) * 100;
 }
 
-/** Aproveitamento líquido: pontuação líquida ÷ pontuação máxima possível, em %. */
-export function aproveitamentoLiquido(r: Resultado, regra: RegraPontuacao): number | null {
-  if (r.total === 0 || regra.acerto <= 0) return null;
-  return (pontuacaoLiquida(r, regra) / (r.total * regra.acerto)) * 100;
-}
-
 export interface ProvaComMinimo {
   nome: string;
   nota: number;

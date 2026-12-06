@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aproveitamentoLiquido, ErroValidacao, percentualAcertos, pontuacaoLiquida, verificarMinimos,
+  ErroValidacao, percentualAcertos, pontuacaoLiquida, verificarMinimos,
 } from './pontuacao';
 
 const CEBRASPE = { acerto: 1, erro: -1, branco: 0 };
@@ -28,12 +28,10 @@ describe('pontuação líquida', () => {
 describe('percentuais', () => {
   it('sem questões não há percentual (ausência de dados ≠ desempenho ruim)', () => {
     expect(percentualAcertos({ total: 0, acertos: 0, erros: 0, brancos: 0 })).toBeNull();
-    expect(aproveitamentoLiquido({ total: 0, acertos: 0, erros: 0, brancos: 0 }, CEBRASPE)).toBeNull();
   });
-  it('calcula acertos e aproveitamento líquido', () => {
+  it('calcula o percentual de acertos', () => {
     const r = { total: 40, acertos: 26, erros: 10, brancos: 4 };
     expect(percentualAcertos(r)).toBe(65);
-    expect(aproveitamentoLiquido(r, CEBRASPE)).toBe(40);
   });
 });
 

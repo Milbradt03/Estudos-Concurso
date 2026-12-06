@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { formatarData, hojeIso } from '../../core/calculos/datas';
+import { formatarData, hojeIso, somarDias } from '../../core/calculos/datas';
 import {
   DIAS_SEMANA, noPeriodo, periodoHoje, periodoMes, periodoSemana, porDiaDaSemana, rotuloMes, serieDiaria, serieMensal, sessoesValidas,
   somarPor, totalSegundos, type Periodo,
@@ -16,11 +16,6 @@ import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 import { ListaSessoes } from '../cronometro/ListaSessoes';
 
 type Comparacao = 'semana' | 'mes' | 'personalizado';
-
-function somarDias(dia: string, n: number) {
-  const [a, m, d] = dia.split('-').map(Number);
-  return hojeIso(new Date(a, m - 1, d + n));
-}
 
 const rotuloPeriodo = (p: Periodo) => (p.inicio === p.fim ? formatarData(p.inicio) : `${formatarData(p.inicio)} a ${formatarData(p.fim)}`);
 
@@ -145,7 +140,7 @@ export function HorasPagina() {
           <h2 className="font-semibold">Distribuição do tempo × tamanho do edital</h2>
           <p className="mb-3 text-xs text-suave">
             Compara a sua parcela de horas em cada disciplina com a parcela de assuntos que ela tem no edital ({totalFolhas} assuntos).
-            É uma referência de tamanho, não de importância: a incidência na banca entra na etapa 6.
+            É uma referência de tamanho, não de importância: o quanto cada assunto cai na banca aparece no Edital verticalizado.
           </p>
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-suave"><th className="py-1 font-normal">Disciplina</th><th className="py-1 text-right font-normal">% horas</th><th className="py-1 text-right font-normal">% edital</th><th className="py-1 text-right font-normal">Diferença</th></tr></thead>
