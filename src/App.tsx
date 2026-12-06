@@ -1,3 +1,4 @@
+import { CicloPagina } from './modulos/ciclo/CicloPagina';
 import { useEffect, useState } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { garantirBancasPadrao } from './core/dados/concursos';
@@ -49,6 +50,7 @@ export function App() {
           <Route path="concursos" element={<ConcursosPagina />} />
           <Route path="edital" element={<EditalPagina />} />
           <Route path="edital/importar" element={<ImportarEditalPagina />} />
+          <Route path="ciclo" element={<CicloPagina />} />
           <Route path="cronometro" element={<CronometroPagina />} />
           <Route path="horas" element={<HorasPagina />} />
           <Route path="questoes" element={<QuestoesPagina />} />

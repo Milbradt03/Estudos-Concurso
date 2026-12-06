@@ -1,0 +1,246 @@
+import { ArrowDown, ArrowUp, Check, ChevronLeft, Pencil, Play, Plus, RotateCcw, SkipForward, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ajustarTempoBloco, avancarBloco, blocosSugeridos, irParaBloco, reiniciarCiclo, salvarCiclo, voltarBloco,
+} from '../../core/dados/ciclo';
+import { novoId } from '../../core/dados/repositorio';
+import { iniciarSessao } from '../../core/dados/sessoes';
+import type { BlocoCiclo, Disciplina } from '../../core/dados/tipos';
+import { duracaoTotalMin, formatarMinutos, minutosPorDisciplina } from '../../core/calculos/ciclo';
+import { formatarHoras } from '../../core/calculos/progresso';
+import { BarraProgresso } from '../../ui/BarraProgresso';
+import { Aviso, Botao, Card, cx, Entrada, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
+import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
+import { useCiclo } from './useCiclo';
+
+type DadosCiclo = NonNullable<ReturnType<typeof useCiclo>>;
+
+function useExecutar() {
+  const [erro, setErro] = useState<string | null>(null);
+  const executar = async (f: () => Promise<unknown>) => {
+    setErro(null);
+    try { await f(); } catch (e) { setErro(e instanceof Error ? e.message : 'Não foi possível concluir.'); }
+  };
+  return { erro, executar };
+}
+
+/** Bloco atual do ciclo: onde parou, quanto falta e o que vem depois. Usado na página e no painel. */
+export function BlocoAtual({ dados, compacto }: { dados: DadosCiclo; compacto?: boolean }) {
+  const { ciclo, progresso, aberta, nomeDisciplina } = dados;
+  const { erro, executar } = useExecutar();
+  if (!ciclo || !progresso) return null;
+  const b = ciclo.blocos[ciclo.posicao];
+  const prox = ciclo.blocos[(ciclo.posicao + 1) % ciclo.blocos.length];
+  const rodandoAqui = aberta && aberta.sessao.disciplina_id === b.disciplina_id;
+  return (
+    <div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs text-suave">Bloco {ciclo.posicao + 1} de {ciclo.blocos.length} · volta {ciclo.voltas + 1}</p>
+          <p className={cx('font-semibold', compacto ? 'text-lg' : 'text-2xl')}>{nomeDisciplina(b.disciplina_id)}</p>
+          {b.observacao && <p className="text-sm text-alerta">{b.observacao}</p>}
+        </div>
+        <div className="text-right">
+          <p className="text-2xl font-semibold tabular-nums">{formatarHoras(progresso.segundos) || '0min'} <span className="text-base font-normal text-suave">de {formatarMinutos(b.minutos)}</span></p>
+          <p className={cx('text-xs', progresso.cumprido ? 'font-medium text-positivo' : 'text-suave')}>
+            {progresso.cumprido ? 'Bloco cumprido: pode avançar' : `Faltam ${formatarHoras(progresso.faltam)}`}
+          </p>
+        </div>
+      </div>
+      <BarraProgresso valor={progresso.pct} rotulo={`Progresso do bloco ${ciclo.posicao + 1}`} className="mt-3" />
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {!aberta && (
+          <Botao variante={progresso.cumprido ? 'secundario' : 'primario'} onClick={() => executar(() => iniciarSessao({ concurso_id: ciclo.concurso_id, disciplina_id: b.disciplina_id, topico_id: null }))}>
+            <Play size={16} /> Iniciar cronômetro
+          </Botao>
+        )}
+        {rodandoAqui && <Link to="/cronometro"><Botao>Cronômetro em andamento</Botao></Link>}
+        <Botao variante={progresso.cumprido ? 'primario' : 'secundario'} onClick={() => executar(() => avancarBloco(ciclo.id))}>
+          {progresso.cumprido ? <><Check size={16} /> Concluir e ir para o próximo</> : <><SkipForward size={16} /> Pular para o próximo</>}
+        </Botao>
+        {!compacto && <AjusteTempo cicloId={ciclo.id} executar={executar} />}
+        {compacto && <Link className="text-xs text-info underline" to="/ciclo">ver o ciclo</Link>}
+      </div>
+      <p className="mt-2 text-xs text-suave">Depois: <strong className="text-texto">{nomeDisciplina(prox.disciplina_id)}</strong> ({formatarMinutos(prox.minutos)}{prox.observacao ? ` · ${prox.observacao}` : ''})</p>
+      {erro && <div className="mt-2"><Aviso tipo="erro">{erro}</Aviso></div>}
+    </div>
+  );
+}
+
+function AjusteTempo({ cicloId, executar }: { cicloId: string; executar: (f: () => Promise<unknown>) => Promise<void> }) {
+  const [aberto, setAberto] = useState(false);
+  const [min, setMin] = useState('');
+  return (
+    <>
+      <Botao variante="fantasma" onClick={() => setAberto(true)}>Lançar tempo sem cronômetro</Botao>
+      <Modal aberto={aberto} titulo="Lançar tempo no bloco atual" aoFechar={() => setAberto(false)} largura="max-w-md">
+        <p className="mb-3 text-sm text-suave">Conta só para o ciclo e não entra nas horas estudadas. Para registrar também nas horas, use “Registrar estudo” no painel (sessão manual). Use um número negativo para descontar.</p>
+        <Entrada type="number" aria-label="Minutos" placeholder="Minutos" value={min} onChange={(e) => setMin(e.target.value)} />
+        <div className="mt-4 flex justify-end gap-2">
+          <Botao onClick={() => setAberto(false)}>Cancelar</Botao>
+          <Botao variante="primario" onClick={() => executar(async () => { await ajustarTempoBloco(cicloId, Number(min)); setAberto(false); setMin(''); })}>Lançar</Botao>
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+export function CicloPagina() {
+  const ativo = useConcursoAtivo();
+  const dados = useCiclo(ativo?.id);
+  const [editando, setEditando] = useState(false);
+  const { erro, executar } = useExecutar();
+
+  if (ativo === undefined || dados === undefined) return null;
+  if (!ativo || !dados) return <><TituloPagina titulo="Ciclo de estudos" /><Vazio titulo="Selecione um concurso" texto="O ciclo é montado com as disciplinas do concurso selecionado no topo da tela." /></>;
+  const { ciclo, disciplinas, nomeDisciplina } = dados;
+
+  if (!disciplinas.length) {
+    return <><TituloPagina titulo="Ciclo de estudos" /><Vazio titulo="Cadastre o edital primeiro" texto="O ciclo usa as disciplinas do edital." acao={<Link to="/edital/importar"><Botao variante="primario">Importar edital</Botao></Link>} /></>;
+  }
+
+  if (!ciclo) {
+    const sugeridos = blocosSugeridos(disciplinas);
+    return (
+      <>
+        <TituloPagina titulo="Ciclo de estudos" descricao="Em vez de dias fixos, você segue uma sequência de blocos e retoma sempre de onde parou." />
+        {erro && <div className="mb-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+        <Vazio
+          titulo="Monte o seu ciclo"
+          texto={sugeridos.length ? `Comece pelo ciclo sugerido para o INSS (${sugeridos.length} blocos, ${formatarMinutos(duracaoTotalMin({ blocos: sugeridos }))}) e ajuste depois, ou monte do zero.` : 'Escolha as disciplinas e a duração de cada bloco.'}
+          acao={
+            <div className="flex flex-wrap justify-center gap-2">
+              {sugeridos.length > 0 && <Botao variante="primario" onClick={() => executar(() => salvarCiclo(ativo.id, sugeridos))}>Usar o ciclo sugerido</Botao>}
+              <Botao onClick={() => setEditando(true)}>Montar do zero</Botao>
+            </div>
+          }
+        />
+        <EditorCiclo aberto={editando} fechar={() => setEditando(false)} concursoId={ativo.id} disciplinas={disciplinas} inicial={[]} />
+      </>
+    );
+  }
+
+  const total = duracaoTotalMin(ciclo);
+  return (
+    <>
+      <TituloPagina
+        titulo="Ciclo de estudos"
+        descricao="Siga a sequência. Ao terminar o último bloco, o ciclo recomeça do primeiro."
+        acoes={<Botao onClick={() => setEditando(true)}><Pencil size={16} /> Editar ciclo</Botao>}
+      />
+      {erro && <div className="mb-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+
+      <Card className="border-info/50">
+        <p className="mb-2 text-sm font-medium text-info">Onde você parou</p>
+        <BlocoAtual dados={dados} />
+      </Card>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_1fr]">
+        <Card>
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="font-semibold">Sequência do ciclo</h2>
+            <div className="flex gap-2">
+              <Botao className="py-1 text-xs" onClick={() => executar(() => voltarBloco(ciclo.id))} disabled={ciclo.posicao === 0 && ciclo.voltas === 0}><ChevronLeft size={14} /> Voltar um bloco</Botao>
+              <Botao className="py-1 text-xs" onClick={() => executar(() => reiniciarCiclo(ciclo.id))}><RotateCcw size={14} /> Recomeçar</Botao>
+            </div>
+          </div>
+          <ol className="divide-y divide-borda">
+            {ciclo.blocos.map((b, i) => {
+              const estado = i < ciclo.posicao ? 'feito' : i === ciclo.posicao ? 'atual' : 'depois';
+              return (
+                <li key={b.id} aria-current={estado === 'atual' ? 'step' : undefined}
+                  className={cx('flex items-center gap-3 px-2 py-2 text-sm', estado === 'atual' && 'rounded-lg bg-info/10', estado === 'feito' && 'text-suave')}>
+                  <span className={cx('grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold',
+                    estado === 'feito' ? 'bg-positivo/20 text-positivo' : estado === 'atual' ? 'bg-info text-white dark:text-gray-950' : 'bg-borda text-suave')}>
+                    {estado === 'feito' ? <Check size={14} aria-label="feito" /> : i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cx(estado === 'atual' && 'font-semibold')}>{nomeDisciplina(b.disciplina_id)}</span>
+                    {b.observacao && <span className="ml-2 text-xs text-alerta">{b.observacao}</span>}
+                    {estado === 'atual' && <span className="ml-2 text-xs font-medium text-info">você está aqui</span>}
+                  </span>
+                  <span className="tabular-nums text-suave">{formatarMinutos(b.minutos)}</span>
+                  {estado !== 'atual' && (
+                    <Botao variante="fantasma" className="px-2 py-0.5 text-xs" aria-label={`Ir para o bloco ${i + 1}`} onClick={() => executar(() => irParaBloco(ciclo.id, i))}>ir</Botao>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-2 text-xs text-suave">Os blocos com ✓ já foram feitos nesta volta. O tempo conta pelas sessões do cronômetro (ou lançadas à mão) da disciplina do bloco atual.</p>
+        </Card>
+        <Card>
+          <h2 className="font-semibold">Resumo</h2>
+          <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="text-suave">Duração do ciclo</dt><dd className="text-xl font-semibold">{formatarMinutos(total)}</dd></div>
+            <div><dt className="text-suave">Voltas completas</dt><dd className="text-xl font-semibold">{ciclo.voltas}</dd></div>
+          </dl>
+          <h3 className="mt-4 mb-2 text-sm text-suave">Tempo por disciplina em cada volta</h3>
+          <ul className="space-y-2 text-sm">
+            {minutosPorDisciplina(ciclo).map((d) => (
+              <li key={d.disciplina_id}>
+                <div className="flex justify-between gap-2"><span className="truncate">{nomeDisciplina(d.disciplina_id)}</span><span className="tabular-nums text-suave">{formatarMinutos(d.minutos)} · {((d.minutos / total) * 100).toFixed(0)}%</span></div>
+                <BarraProgresso valor={(d.minutos / total) * 100} rotulo={`Parte de ${nomeDisciplina(d.disciplina_id)}`} className="mt-1 h-1.5" />
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <EditorCiclo aberto={editando} fechar={() => setEditando(false)} concursoId={ativo.id} disciplinas={disciplinas} inicial={ciclo.blocos} />
+    </>
+  );
+}
+
+function EditorCiclo({ aberto, fechar, concursoId, disciplinas, inicial }: {
+  aberto: boolean; fechar: () => void; concursoId: string; disciplinas: Disciplina[]; inicial: BlocoCiclo[];
+}) {
+  return (
+    <Modal aberto={aberto} titulo="Editar ciclo" aoFechar={fechar} largura="max-w-3xl">
+      {aberto && <FormCiclo concursoId={concursoId} disciplinas={disciplinas} inicial={inicial} fechar={fechar} />}
+    </Modal>
+  );
+}
+
+function FormCiclo({ concursoId, disciplinas, inicial, fechar }: { concursoId: string; disciplinas: Disciplina[]; inicial: BlocoCiclo[]; fechar: () => void }) {
+  const [blocos, setBlocos] = useState<BlocoCiclo[]>(inicial.length ? inicial : [{ id: novoId(), disciplina_id: '', minutos: 60, observacao: '' }]);
+  const { erro, executar } = useExecutar();
+  const muda = (i: number, m: Partial<BlocoCiclo>) => setBlocos((l) => l.map((b, j) => (j === i ? { ...b, ...m } : b)));
+  const mover = (i: number, d: number) => setBlocos((l) => {
+    const n = [...l];
+    [n[i], n[i + d]] = [n[i + d], n[i]];
+    return n;
+  });
+  return (
+    <div className="space-y-3">
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      <ol className="space-y-2">
+        {blocos.map((b, i) => (
+          <li key={b.id} className="grid grid-cols-[1.5rem_1fr_5.5rem] items-center gap-2 sm:grid-cols-[1.5rem_1fr_5.5rem_10rem_auto]">
+            <span className="text-right text-xs text-suave">{i + 1}</span>
+            <Selecao aria-label={`Disciplina do bloco ${i + 1}`} value={b.disciplina_id} onChange={(e) => muda(i, { disciplina_id: e.target.value })}>
+              <option value="">Disciplina…</option>
+              {disciplinas.map((d) => <option key={d.id} value={d.id}>{d.nome}</option>)}
+            </Selecao>
+            <Entrada type="number" min={5} max={600} step={5} aria-label={`Minutos do bloco ${i + 1}`} value={b.minutos} onChange={(e) => muda(i, { minutos: Number(e.target.value) })} />
+            <Entrada aria-label={`Observação do bloco ${i + 1}`} placeholder="Obs. (ex.: só questões)" className="col-span-2 sm:col-span-1" value={b.observacao} onChange={(e) => muda(i, { observacao: e.target.value })} />
+            <div className="flex">
+              <Botao variante="fantasma" className="px-1.5" aria-label={`Subir bloco ${i + 1}`} disabled={i === 0} onClick={() => mover(i, -1)}><ArrowUp size={15} /></Botao>
+              <Botao variante="fantasma" className="px-1.5" aria-label={`Descer bloco ${i + 1}`} disabled={i === blocos.length - 1} onClick={() => mover(i, 1)}><ArrowDown size={15} /></Botao>
+              <Botao variante="fantasma" className="px-1.5 text-negativo" aria-label={`Remover bloco ${i + 1}`} disabled={blocos.length === 1} onClick={() => setBlocos((l) => l.filter((_, j) => j !== i))}><Trash2 size={15} /></Botao>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Botao onClick={() => setBlocos((l) => [...l, { id: novoId(), disciplina_id: '', minutos: 60, observacao: '' }])}><Plus size={16} /> Bloco</Botao>
+        <span className="text-sm text-suave">Total: <strong className="text-texto">{formatarMinutos(blocos.reduce((s, b) => s + (Number(b.minutos) || 0), 0))}</strong> · minutos por bloco</span>
+      </div>
+      <div className="flex justify-end gap-2 border-t border-borda pt-3">
+        <Botao onClick={fechar}>Cancelar</Botao>
+        <Botao variante="primario" onClick={() => executar(async () => { await salvarCiclo(concursoId, blocos); fechar(); })}>Salvar ciclo</Botao>
+      </div>
+    </div>
+  );
+}

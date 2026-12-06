@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Award, BarChart3, BookOpen, CalendarDays, CircleCheck, Clock, Flame, Layers, Pause, Play, Plus, Square, Target, Timer } from 'lucide-react';
+import { Award, BarChart3, BookOpen, CalendarDays, CircleCheck, Clock, Flame, Layers, Pause, Play, Plus, RefreshCcw, Square, Target, Timer } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../core/dados/db';
@@ -24,6 +24,8 @@ import { useAgora } from '../../ui/useAgora';
 import { ItemRecomendacao } from '../desempenho/DesempenhoPagina';
 import { FormSessao, sessaoManualVazia } from '../cronometro/FormSessao';
 import { useSessaoAberta } from '../cronometro/useSessaoAberta';
+import { BlocoAtual } from '../ciclo/CicloPagina';
+import { useCiclo } from '../ciclo/useCiclo';
 import { Anel, CabecalhoSecao, COR_FAIXA, Medalha, NavegarSemana, PilulaAcerto } from './PartesPainel';
 
 const DIAS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
@@ -35,6 +37,7 @@ export function DashboardPagina() {
   const [semana, setSemana] = useState(0);
   const [registrando, setRegistrando] = useState(false);
   const [todasConquistas, setTodasConquistas] = useState(false);
+  const ciclo = useCiclo(ativo?.id ?? undefined);
 
   const base = useLiveQuery(async () => {
     if (!ativo) return null;
@@ -134,6 +137,16 @@ export function DashboardPagina() {
           <Botao variante="primario" onClick={() => setRegistrando(true)}><Plus size={16} /> Registrar estudo</Botao>
         </div>
       </Card>
+
+      {/* Ciclo de estudos */}
+      {ciclo && (ciclo.ciclo ? (
+        <Card className="mt-4 border-info/50">
+          <CabecalhoSecao icone={<RefreshCcw size={18} />} titulo="Ciclo de estudos: onde você parou" />
+          <BlocoAtual dados={ciclo} compacto />
+        </Card>
+      ) : ciclo.disciplinas.length > 0 && (
+        <p className="mt-3 text-sm text-suave">Estuda por ciclo? <Link className="text-info underline" to="/ciclo">Monte o seu ciclo de estudos</Link> e o painel mostra sempre onde você parou.</p>
+      ))}
 
       {/* Cartões */}
       <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

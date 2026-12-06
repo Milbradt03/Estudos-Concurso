@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpenCheck, CalendarCheck, ClipboardList, Clock, FileText, Gauge, LayoutDashboard,
-  NotebookPen, Repeat, Settings, Target, Timer, type LucideIcon,
+  NotebookPen, Repeat, RefreshCcw, Settings, Target, Timer, type LucideIcon,
 } from 'lucide-react';
 
 export interface ItemMenu {
@@ -15,6 +15,7 @@ export const MENU: ItemMenu[] = [
   { caminho: '/', rotulo: 'Painel', icone: LayoutDashboard, etapa: 1 },
   { caminho: '/concursos', rotulo: 'Meus concursos', icone: BookOpenCheck, etapa: 1 },
   { caminho: '/edital', rotulo: 'Edital verticalizado', icone: FileText, etapa: 2 },
+  { caminho: '/ciclo', rotulo: 'Ciclo de estudos', icone: RefreshCcw, etapa: 3 },
   { caminho: '/cronometro', rotulo: 'Cronômetro', icone: Timer, etapa: 3 },
   { caminho: '/horas', rotulo: 'Horas estudadas', icone: Clock, etapa: 3 },
   { caminho: '/questoes', rotulo: 'Questões', icone: ClipboardList, etapa: 4 },

@@ -170,6 +170,27 @@ export interface SimuladoItem extends RegistroBase {
   brancos: number;
 }
 
+export interface BlocoCiclo {
+  id: string;
+  disciplina_id: string;
+  minutos: number;
+  observacao: string;
+}
+
+/** Ciclo de estudos: sequência de blocos que se repete; guarda onde a pessoa parou. */
+export interface CicloEstudo extends RegistroBase {
+  concurso_id: string;
+  blocos: BlocoCiclo[];
+  /** Índice do bloco atual. */
+  posicao: number;
+  /** A partir deste instante as sessões da disciplina contam para o bloco atual. */
+  inicio_bloco: string;
+  /** Voltas completas no ciclo. */
+  voltas: number;
+  /** Segundos lançados à mão no bloco atual (podem ser negativos para corrigir). */
+  ajuste_seg: number;
+}
+
 export interface Meta extends RegistroBase {
   concurso_id: string;
   tipo: 'horas' | 'questoes' | 'revisoes' | 'simulados';
