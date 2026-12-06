@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, FileUp, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, FileUp, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../core/dados/db';
@@ -16,8 +16,10 @@ import { formatarData } from '../../core/calculos/datas';
 import { Aviso, Botao, Card, cx, Entrada, Etiqueta, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
 import { BarraProgresso } from '../../ui/BarraProgresso';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
+import { calcularIncidenciaReferencia, type IncidenciaTopico } from '../../core/calculos/incidenciaReferencia';
+import { ExplicacaoIncidencia, IncidenciaDaDisciplina, PilulaIncidencia } from './IncidenciaReferencia';
 
-type Ordenacao = 'edital' | 'prioridade' | 'menos_horas' | 'situacao';
+type Ordenacao = 'edital' | 'incidencia' | 'prioridade' | 'menos_horas' | 'situacao';
 
 const COR_STATUS: Record<StatusTopico, 'neutro' | 'info' | 'positivo' | 'alerta'> = {
   nao_iniciado: 'neutro',
@@ -50,7 +52,8 @@ type Dialogo =
   | { tipo: 'novoTopico'; disciplina: Disciplina; pai: Topico | null }
   | { tipo: 'editarTopico'; topico: Topico }
   | { tipo: 'excluirTopico'; topico: Topico }
-  | { tipo: 'excluirDisciplina'; disciplina: Disciplina };
+  | { tipo: 'excluirDisciplina'; disciplina: Disciplina }
+  | { tipo: 'incidencia'; disciplina: Disciplina };
 
 export function EditalPagina() {
   const ativo = useConcursoAtivo();
@@ -62,15 +65,18 @@ export function EditalPagina() {
 
   const dados = useLiveQuery(async () => {
     if (!ativo) return null;
-    const [disciplinas, topicos, provas, sessoes, revisoes, questoes] = await Promise.all([
+    const [disciplinas, topicos, provas, sessoes, revisoes, questoes, banca] = await Promise.all([
       disciplinasDoConcurso(ativo.id),
       topicosDoConcurso(ativo.id),
       db.provas_config.where('concurso_id').equals(ativo.id).toArray(),
       db.sessoes_estudo.where('concurso_id').equals(ativo.id).toArray(),
       db.revisoes.where('concurso_id').equals(ativo.id).toArray(),
       db.lancamentos_questoes.where('concurso_id').equals(ativo.id).toArray(),
+      db.bancas.get(ativo.banca_id),
     ]);
-    return { disciplinas, topicos, provas: ativos(provas), metricas: calcularMetricas({ topicos, sessoes, revisoes, questoes }) };
+    // A referência de incidência vale só para concursos da Cebraspe (Cespe).
+    const incidencia = banca && /cebraspe|cespe/i.test(banca.nome) ? calcularIncidenciaReferencia(disciplinas, topicos) : null;
+    return { disciplinas, topicos, provas: ativos(provas), metricas: calcularMetricas({ topicos, sessoes, revisoes, questoes }), incidencia };
   }, [ativo?.id]);
 
   const filhos = useMemo(() => {
@@ -117,7 +123,10 @@ export function EditalPagina() {
   const ordenar = (lista: Topico[]) => {
     const m = dados.metricas;
     return [...lista].sort((a, b) => {
-      if (ordem === 'prioridade') {
+      if (ordem === 'incidencia') {
+        const d = (dados.incidencia?.porTopico.get(b.id)?.pct ?? -1) - (dados.incidencia?.porTopico.get(a.id)?.pct ?? -1);
+        if (Math.abs(d) > 1e-9) return d;
+      } else if (ordem === 'prioridade') {
         const d = (a.prioridade_manual ?? 9) - (b.prioridade_manual ?? 9);
         if (d) return d;
       } else if (ordem === 'menos_horas') {
@@ -157,6 +166,8 @@ export function EditalPagina() {
             <LinhaTopico
               topico={t}
               metricas={dados.metricas.get(t.id)}
+              incidencia={dados.incidencia ? (dados.incidencia.porTopico.get(t.id) ?? null) : undefined}
+              fonteNaDisciplina={!!dados.incidencia?.porDisciplina.get(t.disciplina_id)}
               temFilhos={subs.length > 0}
               aberto={aberto}
               profundidade={profundidade}
@@ -226,6 +237,7 @@ export function EditalPagina() {
             </Selecao>
             <Selecao aria-label="Ordenar" className="w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordenacao)}>
               <option value="edital">Ordem do edital</option>
+              {dados.incidencia && <option value="incidencia">Mais cobrados na banca</option>}
               <option value="prioridade">Prioridade</option>
               <option value="menos_horas">Menos horas estudadas</option>
               <option value="situacao">Situação</option>
@@ -233,9 +245,7 @@ export function EditalPagina() {
             <Botao onClick={expandirTudo} title="Expandir tudo" aria-label="Expandir tudo"><ChevronsUpDown size={16} /></Botao>
             <Botao onClick={recolherTudo} title="Recolher tudo" aria-label="Recolher tudo"><ChevronsDownUp size={16} /></Botao>
           </div>
-          {ordem === 'prioridade' && (
-            <div className="mb-4"><Aviso>Por enquanto a prioridade é a que você define em cada assunto. A partir da etapa 6 ela também considerará a incidência na banca e o seu desempenho.</Aviso></div>
-          )}
+          {dados.incidencia && <ExplicacaoIncidencia />}
 
           <div className="space-y-3">
             {dados.disciplinas.map((d) => {
@@ -256,6 +266,9 @@ export function EditalPagina() {
                       <span className="w-10 text-right text-sm tabular-nums">{m.conclusao.toFixed(0)}%</span>
                     </div>
                     <span className="hidden text-xs text-suave md:inline">{m.folhasConcluidas}/{m.folhas}</span>
+                    {dados.incidencia?.porDisciplina.get(d.id) && (
+                      <Botao variante="fantasma" className="px-2" title="Incidência dos assuntos na banca" aria-label={`Incidência dos assuntos de ${d.nome}`} onClick={() => setDialogo({ tipo: 'incidencia', disciplina: d })}><BarChart3 size={16} /></Botao>
+                    )}
                     <Botao variante="fantasma" className="px-2" title="Adicionar tópico" aria-label={`Adicionar tópico em ${d.nome}`} onClick={() => setDialogo({ tipo: 'novoTopico', disciplina: d, pai: null })}><Plus size={16} /></Botao>
                     <Botao variante="fantasma" className="px-2" title="Editar disciplina" aria-label={`Editar ${d.nome}`} onClick={() => setDialogo({ tipo: 'editarDisciplina', disciplina: d })}><Pencil size={16} /></Botao>
                     <Botao variante="fantasma" className="px-2 text-negativo" title="Excluir disciplina" aria-label={`Excluir ${d.nome}`} onClick={() => setDialogo({ tipo: 'excluirDisciplina', disciplina: d })}><Trash2 size={16} /></Botao>
@@ -274,13 +287,20 @@ export function EditalPagina() {
         </>
       )}
 
-      <Dialogos dialogo={dialogo} fechar={() => setDialogo(null)} concursoId={ativo.id} provas={dados.provas} aoCriarTopico={(paiId, discId) => setAbertos((s) => new Set([...s, discId, ...(paiId ? [paiId] : [])]))} />
+      <Modal aberto={dialogo?.tipo === 'incidencia'} titulo={dialogo?.tipo === 'incidencia' ? `Incidência na banca · ${dialogo.disciplina.nome}` : ''} aoFechar={() => setDialogo(null)}>
+        {dialogo?.tipo === 'incidencia' && dados.incidencia?.porDisciplina.get(dialogo.disciplina.id) && (
+          <IncidenciaDaDisciplina info={dados.incidencia.porDisciplina.get(dialogo.disciplina.id)!} />
+        )}
+      </Modal>
+      <Dialogos dialogo={dialogo?.tipo === 'incidencia' ? null : dialogo} fechar={() => setDialogo(null)} concursoId={ativo.id} provas={dados.provas} aoCriarTopico={(paiId, discId) => setAbertos((s) => new Set([...s, discId, ...(paiId ? [paiId] : [])]))} />
     </>
   );
 }
 
-function LinhaTopico({ topico: t, metricas: m, temFilhos, aberto, profundidade, aoAlternar, aoEditar, aoAdicionar, aoExcluir }: {
+function LinhaTopico({ topico: t, metricas: m, incidencia, fonteNaDisciplina, temFilhos, aberto, profundidade, aoAlternar, aoEditar, aoAdicionar, aoExcluir }: {
   topico: Topico; metricas?: MetricasTopico; temFilhos: boolean; aberto: boolean; profundidade: number;
+  /** undefined: banca sem referência; null: tópico sem dado. */
+  incidencia?: IncidenciaTopico | null; fonteNaDisciplina?: boolean;
   aoAlternar: () => void; aoEditar: () => void; aoAdicionar: () => void; aoExcluir: () => void;
 }) {
   const feito = concluido(t.status);
@@ -311,7 +331,7 @@ function LinhaTopico({ topico: t, metricas: m, temFilhos, aberto, profundidade, 
           {m?.proximaRevisao && <span>Próx. revisão {formatarData(m.proximaRevisao)}</span>}
           {m && m.segundos > 0 && <span>{formatarHoras(m.segundos)}</span>}
           {m && m.questoes > 0 && <span>{m.questoes} questões · {m.percentualAcertos!.toFixed(0)}% acertos</span>}
-          <span title="A incidência na banca será calculada na etapa 6, a partir de provas analisadas">Incidência: sem dados</span>
+          {incidencia !== undefined && fonteNaDisciplina && <PilulaIncidencia incidencia={incidencia} />}
           {t.prioridade_manual && <Etiqueta cor={t.prioridade_manual === 1 ? 'negativo' : t.prioridade_manual === 2 ? 'alerta' : 'neutro'}>Prioridade {ROTULO_PRIORIDADE[t.prioridade_manual].toLowerCase()}</Etiqueta>}
         </div>
       </div>

@@ -155,6 +155,15 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
   reescalados; com menos de 2 componentes aparece "dados insuficientes". Os pesos são editáveis.
   É um indicador interno, não uma previsão de aprovação.
 
+## Incidência de referência da Cebraspe no edital
+
+Para concursos da Cebraspe (Cespe), cada tópico do edital verticalizado mostra quanto das questões da disciplina costuma cair nele: **Muito cobrado** (10% ou mais), **Médio** (4% a 10%) ou **Pouco cobrado** (abaixo de 4%). A ordenação "Mais cobrados na banca" coloca os tópicos de maior incidência primeiro.
+
+- Os percentuais estão em `src/core/referencias/incidenciaCebraspe.ts`, copiados sem ajustes do [e-book Técnico do Seguro Social (INSS) da Estratégia Concursos, 2025](https://mkt.estrategia.com/concursos/wp-content/uploads/sites/2/2025/02/E-book-Tecnico-do-Seguro-Social-INSS.pdf). Raciocínio Lógico usa o artigo [INSS: análise estatística](https://www.estrategiaconcursos.com.br/blog/inss-analise-estatistica/), cujos assuntos seguem o edital. Cada disciplina guarda a amostra informada pela fonte.
+- Os assuntos são ligados aos tópicos pelo texto. Um assunto encontrado num tópico e nos subtópicos dele conta só no tópico mais alto; encontrado em vários tópicos independentes, o percentual é dividido igualmente.
+- O botão de gráfico ao lado de cada disciplina mostra a tabela da fonte, os tópicos ligados e os assuntos sem tópico próprio (como "Reescrita de frases").
+- São estimativas de terceiros, não previsão da prova. A contagem feita por você na aba Desempenho → Incidência continua separada.
+
 ## Login e sincronização na nuvem (Supabase)
 
 - Uso sem login continua funcionando 100% no aparelho. Com login (Configurações → *Conta e
