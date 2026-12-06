@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BarChart3, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, FileUp, Pencil, Plus, Search, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { db } from '../../core/dados/db';
 import {
@@ -60,6 +60,8 @@ export function EditalPagina() {
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<StatusTopico | 'todos' | 'pendentes'>('todos');
   const [ordem, setOrdem] = useState<Ordenacao>('edital');
+  /** Ordem escolhida dentro de cada disciplina; sem escolha, vale a ordem geral. */
+  const [ordemDisc, setOrdemDisc] = useState<Record<string, Ordenacao>>({});
   const [abertos, setAbertos] = useState<Set<string>>(new Set());
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
 
@@ -120,7 +122,7 @@ export function EditalPagina() {
     );
   }
 
-  const ordenar = (lista: Topico[]) => {
+  const ordenar = (lista: Topico[], ordem: Ordenacao) => {
     const m = dados.metricas;
     return [...lista].sort((a, b) => {
       if (ordem === 'incidencia') {
@@ -155,8 +157,8 @@ export function EditalPagina() {
   const geral = somarMetricas(dados.disciplinas.map(metricasDisc));
   const nomeProva = (id: string | null) => dados.provas.find((p) => p.id === id)?.nome.split(' ')[0];
 
-  const renderTopicos = (lista: Topico[], profundidade: number) =>
-    ordenar(lista)
+  const renderTopicos = (lista: Topico[], profundidade: number, ordemLista: Ordenacao): ReactNode[] =>
+    ordenar(lista, ordemLista)
       .filter((t) => !visiveis || visiveis.has(t.id))
       .map((t) => {
         const subs = filhos.get(t.id) ?? [];
@@ -179,7 +181,7 @@ export function EditalPagina() {
               }}
               aoExcluir={() => setDialogo({ tipo: 'excluirTopico', topico: t })}
             />
-            {subs.length > 0 && aberto && <ul>{renderTopicos(subs, profundidade + 1)}</ul>}
+            {subs.length > 0 && aberto && <ul>{renderTopicos(subs, profundidade + 1, ordemLista)}</ul>}
           </li>
         );
       });
@@ -235,7 +237,7 @@ export function EditalPagina() {
               <option value="pendentes">Ainda não estudados</option>
               {ORDEM_STATUS.map((s) => <option key={s} value={s}>{ROTULO_STATUS[s]}</option>)}
             </Selecao>
-            <Selecao aria-label="Ordenar" className="w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as Ordenacao)}>
+            <Selecao aria-label="Ordenar" className="w-auto" value={ordem} onChange={(e) => { setOrdem(e.target.value as Ordenacao); setOrdemDisc({}); }}>
               <option value="edital">Ordem do edital</option>
               {dados.incidencia && <option value="incidencia">Mais cobrados na banca</option>}
               <option value="prioridade">Prioridade</option>
@@ -274,9 +276,24 @@ export function EditalPagina() {
                     <Botao variante="fantasma" className="px-2 text-negativo" title="Excluir disciplina" aria-label={`Excluir ${d.nome}`} onClick={() => setDialogo({ tipo: 'excluirDisciplina', disciplina: d })}><Trash2 size={16} /></Botao>
                   </div>
                   <div className="px-4 pb-1 sm:hidden"><BarraProgresso valor={m.conclusao} rotulo={`Conclusão de ${d.nome}`} /></div>
+                  {aberto && dados.incidencia?.porDisciplina.get(d.id) && raizes.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 border-t border-borda px-4 py-2 text-xs">
+                      <span className="text-suave">Ordenar {d.nome}:</span>
+                      <div role="group" aria-label={`Ordem dos tópicos de ${d.nome}`} className="inline-flex overflow-hidden rounded-lg border border-borda">
+                        {([['edital', 'Ordem do edital'], ['incidencia', 'Mais cobrados primeiro']] as const).map(([v, rotulo]) => {
+                          const atual = (ordemDisc[d.id] ?? ordem) === v;
+                          return (
+                            <button key={v} type="button" aria-pressed={atual}
+                              className={cx('px-3 py-1', atual ? 'bg-info text-white dark:text-gray-950' : 'hover:bg-borda/40')}
+                              onClick={() => setOrdemDisc((o) => ({ ...o, [d.id]: v }))}>{rotulo}</button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                   {aberto && (
                     <ul className="border-t border-borda py-1">
-                      {raizes.length ? renderTopicos(raizes, 0) : <li className="px-4 py-3 text-sm text-suave">Nenhum tópico. Use + para adicionar.</li>}
+                      {raizes.length ? renderTopicos(raizes, 0, ordemDisc[d.id] ?? ordem) : <li className="px-4 py-3 text-sm text-suave">Nenhum tópico. Use + para adicionar.</li>}
                     </ul>
                   )}
                 </Card>

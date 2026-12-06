@@ -15,6 +15,7 @@ beforeEach(async () => {
   await adicionarTopico(d.id, null, 'Compreensão e interpretação de textos');
   await adicionarTopico(d.id, null, 'Ortografia oficial');
   await adicionarTopico(d.id, null, 'Redação de correspondências oficiais');
+  await adicionarTopico(d.id, null, 'Pontuação');
 });
 
 describe('incidência da Cebraspe no edital', () => {
@@ -32,5 +33,23 @@ describe('incidência da Cebraspe no edital', () => {
     expect(within(dlg).getByRole('link', { name: /Estratégia Concursos/ })).toHaveAttribute('href', expect.stringContaining('estrategia.com'));
     expect(within(dlg).getByText(/743 questões/)).toBeInTheDocument();
     expect(within(dlg).getByText('Reescrita de frases').closest('tr')).toHaveTextContent('sem tópico próprio');
+  });
+
+  it('ordena os tópicos de uma disciplina do mais cobrado ao menos cobrado', async () => {
+    window.location.hash = '#/edital';
+    const u = userEvent.setup();
+    render(<App />);
+    await u.click(await screen.findByRole('button', { name: 'Expandir tudo' }));
+    await screen.findByText(/Muito cobrado · 37,2%/);
+    const ordemTitulos = () => screen.getAllByText(/^(Compreensão e interpretação de textos|Ortografia oficial|Redação de correspondências oficiais|Pontuação)$/).map((e) => e.textContent!.replace(/^\d+|\(manual\)$/g, ''));
+    // padrão: ordem do edital (sequência de cadastro)
+    expect(ordemTitulos()).toEqual(['Compreensão e interpretação de textos', 'Ortografia oficial', 'Redação de correspondências oficiais', 'Pontuação']);
+    const grupo = screen.getByRole('group', { name: 'Ordem dos tópicos de Língua Portuguesa' });
+    await u.click(within(grupo).getByRole('button', { name: 'Mais cobrados primeiro' }));
+    expect(within(grupo).getByRole('button', { name: 'Mais cobrados primeiro' })).toHaveAttribute('aria-pressed', 'true');
+    expect(ordemTitulos()).toEqual(['Compreensão e interpretação de textos', 'Pontuação', 'Ortografia oficial', 'Redação de correspondências oficiais']);
+    await u.click(within(grupo).getByRole('button', { name: 'Ordem do edital' }));
+    expect(within(grupo).getByRole('button', { name: 'Ordem do edital' })).toHaveAttribute('aria-pressed', 'true');
+    expect(ordemTitulos()).toEqual(['Compreensão e interpretação de textos', 'Ortografia oficial', 'Redação de correspondências oficiais', 'Pontuação']);
   });
 });
