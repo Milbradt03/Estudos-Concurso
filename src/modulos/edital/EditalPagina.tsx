@@ -16,7 +16,7 @@ import { formatarData } from '../../core/calculos/datas';
 import { Aviso, Botao, Card, cx, Entrada, Etiqueta, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
 import { BarraProgresso } from '../../ui/BarraProgresso';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
-import { calcularIncidenciaReferencia, type IncidenciaTopico } from '../../core/calculos/incidenciaReferencia';
+import { calcularIncidenciaReferencia, normalizarTexto, type IncidenciaTopico } from '../../core/calculos/incidenciaReferencia';
 import { ExplicacaoIncidencia, IncidenciaDaDisciplina, PilulaIncidencia } from './IncidenciaReferencia';
 
 type Ordenacao = 'edital' | 'incidencia' | 'prioridade' | 'menos_horas' | 'situacao';
@@ -31,10 +31,6 @@ const COR_STATUS: Record<StatusTopico, 'neutro' | 'info' | 'positivo' | 'alerta'
 };
 
 const ROTULO_PRIORIDADE: Record<number, string> = { 1: 'Alta', 2: 'Média', 3: 'Baixa' };
-
-function normalizar(s: string) {
-  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
 
 function compararCodigo(a: string, b: string) {
   const pa = a.split('.').map(Number);
@@ -95,11 +91,11 @@ export function EditalPagina() {
   /** Ids visíveis: tópicos que atendem ao filtro e seus ancestrais. */
   const visiveis = useMemo(() => {
     if (!dados || !filtrando) return null;
-    const termo = normalizar(busca.trim());
+    const termo = normalizarTexto(busca);
     const porId = new Map(dados.topicos.map((t) => [t.id, t]));
     const ok = new Set<string>();
     for (const t of dados.topicos) {
-      const casaTexto = !termo || normalizar(`${t.codigo} ${t.titulo}`).includes(termo);
+      const casaTexto = !termo || normalizarTexto(`${t.codigo} ${t.titulo}`).includes(termo);
       const casaStatus = filtro === 'todos' || (filtro === 'pendentes' ? !concluido(t.status) : t.status === filtro);
       if (casaTexto && casaStatus) {
         let atual: Topico | undefined = t;

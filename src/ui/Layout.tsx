@@ -17,7 +17,7 @@ import { avisarRevisoes } from './notificacoes';
 import { useResumoRevisoes } from './useResumoRevisoes';
 import { duracaoEfetiva, formatarRelogio } from '../core/calculos/cronometro';
 
-/** Indicador do cronômetro no topo, visível em qualquer aba. */
+/** Ícone da nuvem no topo: mostra se está sincronizado e leva às configurações. */
 function IndicadorNuvem() {
   const n = useNuvem();
   const navegar = useNavigate();
@@ -34,6 +34,7 @@ function IndicadorNuvem() {
   );
 }
 
+/** Indicador do cronômetro no topo, visível em qualquer aba. */
 function IndicadorCronometro() {
   const aberta = useSessaoAberta();
   const rodando = aberta?.sessao.estado === 'em_andamento';

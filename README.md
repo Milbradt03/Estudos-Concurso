@@ -4,7 +4,7 @@ Plataforma pessoal de gestão e acompanhamento de estudos para concursos públic
 edital verticalizado, cronômetro, horas, questões, revisões espaçadas, simulados,
 metas, diário, diagnóstico de desempenho e Índice de Preparação.
 
-Funciona offline (os dados ficam no aparelho) e, a partir da etapa 7, sincroniza
+Funciona offline (os dados ficam no aparelho) e sincroniza pela nuvem
 entre navegador, celular e desktop.
 
 ## Situação atual: etapa 7 de 7 (todas as etapas entregues)
@@ -222,7 +222,7 @@ src/
 ```
 
 Todo registro tem `id` (UUID gerado no aparelho), `criado_em`, `atualizado_em`,
-`excluido_em` (exclusão lógica), `versao` e `dispositivo_origem`, preparando a
-sincronização sem duplicatas da etapa 7. Toda alteração é registrada na tabela `auditoria`.
+`excluido_em` (exclusão lógica), `versao` e `dispositivo_origem`, usados na
+sincronização sem duplicatas. Toda alteração é registrada na tabela `auditoria`.
 
 A proposta de arquitetura completa está no documento compartilhado do projeto.

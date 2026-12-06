@@ -2,8 +2,7 @@ import { db } from './db';
 import { ativos, atualizar, criar, excluir } from './repositorio';
 import type { Disciplina, ProvaConfig, RegraPontuacao, Simulado, SimuladoItem } from './tipos';
 import { ErroValidacao, pontuacaoLiquida, validarResultado, verificarMinimos, type VerificacaoMinimos } from '../calculos/pontuacao';
-import { hojeIso } from '../calculos/datas';
-import { somarDias } from '../calculos/revisoes';
+import { hojeIso, somarDias } from '../calculos/datas';
 
 export class ErroSimulado extends Error {}
 

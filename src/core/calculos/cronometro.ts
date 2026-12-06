@@ -23,11 +23,6 @@ export function duracaoEfetiva(eventos: Pick<SessaoEvento, 'tipo' | 'instante'>[
   return Math.floor(total / 1000);
 }
 
-export function estaRodando(eventos: Pick<SessaoEvento, 'tipo' | 'instante'>[]): boolean {
-  const ultimo = [...eventos].sort((a, b) => a.instante.localeCompare(b.instante)).at(-1);
-  return !!ultimo && (ultimo.tipo === 'iniciar' || ultimo.tipo === 'continuar');
-}
-
 export function formatarRelogio(segundos: number): string {
   const h = Math.floor(segundos / 3600);
   const m = Math.floor((segundos % 3600) / 60);

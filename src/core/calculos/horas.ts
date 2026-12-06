@@ -1,5 +1,5 @@
 import type { SessaoEstudo } from '../dados/tipos';
-import { hojeIso } from './datas';
+import { hojeIso, somarDias } from './datas';
 
 /** Sessões que contam como horas estudadas: concluídas e não excluídas. */
 export function sessoesValidas(sessoes: SessaoEstudo[]): SessaoEstudo[] {
@@ -9,11 +9,6 @@ export function sessoesValidas(sessoes: SessaoEstudo[]): SessaoEstudo[] {
 /** Dia local (AAAA-MM-DD) em que a sessão começou. Sessões que passam da meia-noite contam no dia de início. */
 export function diaDaSessao(s: Pick<SessaoEstudo, 'inicio'>): string {
   return hojeIso(new Date(s.inicio));
-}
-
-function somarDias(dia: string, n: number): string {
-  const [a, m, d] = dia.split('-').map(Number);
-  return hojeIso(new Date(a, m - 1, d + n));
 }
 
 /** Segunda-feira da semana do dia informado. */

@@ -1,7 +1,6 @@
 import type { Disciplina, LancamentoQuestoes, Revisao, SessaoEstudo, Simulado, Topico } from '../dados/tipos';
 import { diaDaSessao, type Periodo } from './horas';
-import { hojeIso } from './datas';
-import { somarDias } from './revisoes';
+import { hojeIso, somarDias } from './datas';
 import type { MetricasTopico } from './progresso';
 import { AMOSTRA_MINIMA } from './desempenho';
 

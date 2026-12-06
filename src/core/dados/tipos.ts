@@ -1,13 +1,12 @@
 /**
  * Tipos das tabelas do banco local. Todo registro carrega os campos de
- * sincronização de `RegistroBase`, mesmo antes da sincronização com a nuvem
- * existir (etapa 7): assim nenhum dado precisará ser migrado depois.
+ * sincronização de `RegistroBase`, usados pela sincronização com a nuvem.
  */
 
 export interface RegistroBase {
   /** UUID gerado no dispositivo: evita duplicatas ao sincronizar. */
   id: string;
-  /** Preenchido quando houver login (etapa 7). */
+  /** Fica null no aparelho: a nuvem grava o dono na própria linha ao sincronizar. */
   user_id: string | null;
   criado_em: string; // ISO 8601
   atualizado_em: string; // ISO 8601

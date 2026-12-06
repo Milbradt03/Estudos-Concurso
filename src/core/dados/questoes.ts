@@ -57,8 +57,3 @@ export async function questoesDoConcurso(concursoId: string): Promise<Lancamento
   return ativos(await db.lancamentos_questoes.where('concurso_id').equals(concursoId).toArray());
 }
 
-/** Origens usadas antes, para sugerir no formulário. */
-export async function origensUsadas(concursoId: string): Promise<string[]> {
-  const l = await questoesDoConcurso(concursoId);
-  return [...new Set(l.map((q) => q.origem).filter(Boolean))].sort();
-}

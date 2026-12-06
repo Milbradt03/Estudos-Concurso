@@ -27,7 +27,7 @@ export function avisarRevisoes(atrasadas: number, hoje: number, dia = hojeIso())
   try {
     new Notification('Revisões pendentes', { body: `Você tem ${partes.join(' e ')}.`, tag: 'revisoes' });
   } catch {
-    return false; // alguns navegadores móveis só notificam via service worker (etapa 7, PWA)
+    return false; // alguns navegadores móveis só notificam via service worker
   }
   return true;
 }

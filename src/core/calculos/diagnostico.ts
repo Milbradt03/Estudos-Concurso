@@ -3,7 +3,8 @@ import { AMOSTRA_MINIMA, type Resumo } from './desempenho';
 import { diaDaSessao } from './horas';
 import { descreverAmostra, type ResumoIncidencia } from './incidencia';
 import { concluido, type MetricasTopico } from './progresso';
-import { diasEntre, somarDias } from './revisoes';
+import { diasEntre } from './revisoes';
+import { somarDias } from './datas';
 
 /** Abaixo deste % de acertos (com amostra suficiente) o tópico é ponto fraco. */
 export const LIMITE_FRACO = 60;

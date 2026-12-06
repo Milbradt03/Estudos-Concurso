@@ -119,8 +119,8 @@ export function ConfiguracoesPagina() {
         <Card>
           <h2 className="font-semibold">Armazenamento neste aparelho</h2>
           <p className="mt-1 text-sm text-suave">
-            Os dados ficam gravados no navegador deste aparelho e funcionam sem internet. A sincronização com a nuvem
-            entre aparelhos chega na etapa 7; até lá, use o backup para levar dados de um aparelho a outro.
+            Os dados ficam gravados no navegador deste aparelho e funcionam sem internet. Para usar em outro aparelho,
+            entre na sua conta na nuvem (acima) ou leve os dados pelo backup.
           </p>
           <div className="mt-4 text-sm">
             {persistente === true && <Aviso tipo="sucesso">Armazenamento protegido: o navegador não apagará estes dados para liberar espaço.</Aviso>}

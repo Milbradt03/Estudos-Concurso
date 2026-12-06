@@ -182,7 +182,7 @@ export function CicloPagina() {
           <ul className="space-y-2 text-sm">
             {minutosPorDisciplina(ciclo).map((d) => (
               <li key={d.disciplina_id}>
-                <div className="flex justify-between gap-2"><span className="truncate">{nomeDisciplina(d.disciplina_id)}</span><span className="tabular-nums text-suave">{formatarMinutos(d.minutos)} · {((d.minutos / total) * 100).toFixed(0)}%</span></div>
+                <div className="flex justify-between gap-2"><span className="truncate">{nomeDisciplina(d.disciplina_id)}</span><span className="shrink-0 whitespace-nowrap tabular-nums text-suave">{formatarMinutos(d.minutos)} · {((d.minutos / total) * 100).toFixed(0)}%</span></div>
                 <BarraProgresso valor={(d.minutos / total) * 100} rotulo={`Parte de ${nomeDisciplina(d.disciplina_id)}`} className="mt-1 h-1.5" />
               </li>
             ))}
@@ -213,10 +213,10 @@ function DistribuicaoSugerida({ concursoId, disciplinas, blocos, executar }: {
     <div className="mt-5 border-t border-borda pt-4">
       <h3 className="mb-2 text-sm font-semibold">Distribuição pela última prova (INSS 2022)</h3>
       <table className="w-full text-sm">
-        <thead className="text-left text-xs text-suave"><tr><th className="font-normal">Matéria</th><th className="text-right font-normal">Itens</th><th className="text-right font-normal">No ciclo</th></tr></thead>
+        <thead className="text-left text-xs text-suave"><tr><th className="font-normal">Matéria</th><th className="pl-3 text-right font-normal">Itens</th><th className="whitespace-nowrap pl-3 text-right font-normal">No ciclo</th></tr></thead>
         <tbody>
           {linhas.map((l) => (
-            <tr key={l.nome}><td className="py-0.5">{l.nome}</td><td className="text-right tabular-nums">{l.itens}</td><td className="text-right tabular-nums">{formatarMinutos(l.minutos)}</td></tr>
+            <tr key={l.nome}><td className="py-0.5">{l.nome}</td><td className="pl-3 text-right tabular-nums">{l.itens}</td><td className="pl-3 text-right tabular-nums">{formatarMinutos(l.minutos)}</td></tr>
           ))}
         </tbody>
       </table>
