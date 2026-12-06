@@ -169,7 +169,7 @@ Para concursos da Cebraspe (Cespe), cada tópico do edital verticalizado mostra 
 Para quem estuda por ciclo em vez de cronograma (menu **Ciclo de estudos**):
 
 - O ciclo é uma sequência de blocos (disciplina, minutos e observação). Ao terminar o último bloco, recomeça do primeiro e conta uma volta.
-- O botão "Usar o ciclo sugerido" monta o ciclo de 20 h para o INSS (14 blocos, Previdenciário com 40% do tempo) com as disciplinas do edital. Depois dá para editar, reordenar, incluir e remover blocos.
+- O botão "Usar o ciclo sugerido" monta o ciclo de 20 h para o INSS (15 blocos) com as disciplinas do edital. O tempo de cada matéria é proporcional ao número de itens dela na prova de Técnico do Seguro Social de 2022 (Cebraspe, 120 itens: Específicos 70, Português 14, Constitucional 10, Administrativo 10, Ética 6, Informática 5, Raciocínio lógico 5), com pelo menos 1 h por matéria. Quem já tem um ciclo vê essa tabela no Resumo e pode trocar pelo botão "Aplicar nova distribuição" (pede confirmação e recomeça do bloco 1). Depois dá para editar, reordenar, incluir e remover blocos.
 - O tempo do bloco atual vem das sessões do cronômetro (ou lançadas à mão) da disciplina do bloco, desde que o bloco começou, incluindo a sessão em andamento. Também dá para lançar tempo só no ciclo, sem entrar nas horas.
 - Quando o bloco é cumprido, o app avisa e oferece "Concluir e ir para o próximo". Dá para pular, voltar um bloco, ir direto a qualquer bloco ou recomeçar.
 - O painel mostra o bloco atual, quanto falta e o próximo. O ciclo fica na tabela `ciclos` (esquema versão 2 do IndexedDB) e sincroniza com a nuvem como os demais registros.

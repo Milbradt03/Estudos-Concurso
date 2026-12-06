@@ -76,22 +76,43 @@ export async function reiniciarCiclo(id: string): Promise<CicloEstudo> {
   return atualizar<CicloEstudo>('ciclos', id, { posicao: 0, voltas: 0, inicio_bloco: agoraIso(), ajuste_seg: 0 });
 }
 
-/** Ciclo sugerido para o INSS (20 h), montado com as disciplinas que existirem no edital. */
+const PREV = /previdenc|conhecimentos especificos|seguridade/;
+
+/**
+ * Peso de cada disciplina na prova objetiva de Técnico do Seguro Social do INSS 2022 (Cebraspe, 120 itens).
+ * Contagem feita no caderno de prova: Português itens 1 a 14, Ética 15 a 20, Constitucional 21 a 30,
+ * Administrativo 31 a 40, Informática 41 a 45, Raciocínio lógico 46 a 50, Conhecimentos específicos 51 a 120.
+ */
+export const ITENS_PROVA_INSS_2022: { nome: string; disciplina: RegExp; itens: number }[] = [
+  { nome: 'Conhecimentos específicos (Previdenciário)', disciplina: PREV, itens: 70 },
+  { nome: 'Língua Portuguesa', disciplina: /portugu/, itens: 14 },
+  { nome: 'Direito Constitucional', disciplina: /constitucional/, itens: 10 },
+  { nome: 'Direito Administrativo', disciplina: /administrativo/, itens: 10 },
+  { nome: 'Ética no serviço público', disciplina: /etica/, itens: 6 },
+  { nome: 'Informática', disciplina: /informatica/, itens: 5 },
+  { nome: 'Raciocínio lógico', disciplina: /raciocinio|logic/, itens: 5 },
+];
+
+/**
+ * Ciclo sugerido para o INSS (20 h), proporcional aos itens da prova de 2022, com piso de 1 h por matéria
+ * para nenhuma ficar parada. Montado com as disciplinas que existirem no edital.
+ */
 export const CICLO_SUGERIDO_INSS: { disciplina: RegExp; minutos: number; observacao?: string }[] = [
-  { disciplina: /previdenc|conhecimentos especificos|seguridade/, minutos: 120 },
+  { disciplina: PREV, minutos: 120 },
   { disciplina: /portugu/, minutos: 90 },
-  { disciplina: /informatica/, minutos: 60 },
-  { disciplina: /previdenc|conhecimentos especificos|seguridade/, minutos: 120 },
-  { disciplina: /raciocinio|logic/, minutos: 90 },
   { disciplina: /constitucional/, minutos: 60 },
-  { disciplina: /previdenc|conhecimentos especificos|seguridade/, minutos: 120 },
-  { disciplina: /portugu/, minutos: 90 },
+  { disciplina: PREV, minutos: 120 },
   { disciplina: /administrativo/, minutos: 60 },
+  { disciplina: /raciocinio|logic/, minutos: 60 },
+  { disciplina: PREV, minutos: 120 },
+  { disciplina: /constitucional/, minutos: 60 },
   { disciplina: /etica/, minutos: 60 },
-  { disciplina: /previdenc|conhecimentos especificos|seguridade/, minutos: 120 },
-  { disciplina: /informatica/, minutos: 60 },
-  { disciplina: /raciocinio|logic/, minutos: 90 },
+  { disciplina: PREV, minutos: 90 },
   { disciplina: /portugu/, minutos: 60, observacao: 'Só questões' },
+  { disciplina: PREV, minutos: 60, observacao: 'Revisão e questões' },
+  { disciplina: /administrativo/, minutos: 60 },
+  { disciplina: PREV, minutos: 120 },
+  { disciplina: /informatica/, minutos: 60 },
 ];
 
 export function blocosSugeridos(disciplinas: Disciplina[]): BlocoCiclo[] {
@@ -101,4 +122,15 @@ export function blocosSugeridos(disciplinas: Disciplina[]): BlocoCiclo[] {
     if (d) blocos.push({ id: novoId(), disciplina_id: d.id, minutos: s.minutos, observacao: s.observacao ?? '' });
   }
   return blocos;
+}
+
+/** Diz se o ciclo já segue exatamente a sequência sugerida (mesmas disciplinas e minutos, na mesma ordem). */
+export function segueSugestao(blocos: BlocoCiclo[], sugeridos: BlocoCiclo[]): boolean {
+  return blocos.length === sugeridos.length && blocos.every((b, i) => b.disciplina_id === sugeridos[i].disciplina_id && b.minutos === sugeridos[i].minutos);
+}
+
+/** Troca os blocos pela sugestão e recomeça do bloco 1, mantendo as voltas já feitas. */
+export async function aplicarCicloSugerido(concursoId: string, sugeridos: BlocoCiclo[]): Promise<CicloEstudo> {
+  const c = await salvarCiclo(concursoId, sugeridos);
+  return irParaBloco(c.id, 0);
 }
