@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
-  Auditoria, Banca, ConcursoRegraGeral, Concurso, ConfigItem, DiaEstudo, Diario, Disciplina,
+  Auditoria, Banca, CicloEstudo, ConcursoRegraGeral, Concurso, ConfigItem, DiaEstudo, Diario, Disciplina,
   EditalArquivo, FonteIncidencia, IncidenciaItem, IndiceSnapshot, LancamentoQuestoes, Meta,
   PlanoRevisao, ProvaConfig, Revisao, SessaoEstudo, SessaoEvento, Simulado, SimuladoItem,
   SyncEstado, Topico,
@@ -30,6 +30,7 @@ export class BancoEstudos extends Dexie {
   fontes_incidencia!: EntityTable<FonteIncidencia, 'id'>;
   incidencia_itens!: EntityTable<IncidenciaItem, 'id'>;
   indice_snapshots!: EntityTable<IndiceSnapshot, 'id'>;
+  ciclos!: EntityTable<CicloEstudo, 'id'>;
   auditoria!: EntityTable<Auditoria, 'id'>;
   config!: EntityTable<ConfigItem, 'chave'>;
   sync_estado!: EntityTable<SyncEstado, 'tabela'>;
@@ -63,6 +64,8 @@ export class BancoEstudos extends Dexie {
       config: 'chave',
       sync_estado: 'tabela',
     });
+    // Versão 2: ciclo de estudos (tabela nova; nada a migrar).
+    this.version(2).stores({ ciclos: `${BASE}, concurso_id` });
   }
 }
 
@@ -80,7 +83,7 @@ export const TABELAS_DADOS = [
   'bancas', 'concursos', 'provas_config', 'concurso_regras', 'editais_arquivo', 'disciplinas',
   'topicos', 'sessoes_estudo', 'sessoes_evento', 'planos_revisao', 'revisoes',
   'lancamentos_questoes', 'simulados', 'simulado_itens', 'metas', 'dias_estudo', 'diario',
-  'fontes_incidencia', 'incidencia_itens', 'indice_snapshots',
+  'fontes_incidencia', 'incidencia_itens', 'indice_snapshots', 'ciclos',
 ] as const;
 
 export type TabelaDados = (typeof TABELAS_DADOS)[number];

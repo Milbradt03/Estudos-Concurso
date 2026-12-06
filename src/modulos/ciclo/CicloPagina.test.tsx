@@ -1,0 +1,58 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../../App';
+import { db, limparBanco } from '../../core/dados/db';
+import { criarConcurso, garantirBancasPadrao, modeloInss2022 } from '../../core/dados/concursos';
+import { adicionarDisciplina } from '../../core/dados/edital';
+
+beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date(2026, 11, 6, 8, 0, 0));
+  await limparBanco();
+  await garantirBancasPadrao();
+  localStorage.clear();
+  const c = await criarConcurso(modeloInss2022());
+  for (const n of ['Língua Portuguesa', 'Ética no Serviço Público', 'Noções de Direito Constitucional', 'Noções de Direito Administrativo', 'Noções de Informática', 'Raciocínio Lógico-Matemático', 'Conhecimentos Específicos']) {
+    await adicionarDisciplina(c.id, n, null);
+  }
+});
+afterEach(() => vi.useRealTimers());
+
+describe('página do ciclo', () => {
+  it('cria o ciclo sugerido, mostra onde parou e avança', async () => {
+    window.location.hash = '#/ciclo';
+    const u = userEvent.setup();
+    render(<App />);
+    await u.click(await screen.findByRole('button', { name: 'Usar o ciclo sugerido' }));
+    expect(await screen.findByText('Bloco 1 de 14 · volta 1')).toBeInTheDocument();
+    const atual = screen.getByRole('listitem', { current: 'step' });
+    expect(atual).toHaveTextContent('Conhecimentos Específicos');
+    expect(screen.getByText(/Depois:/)).toHaveTextContent('Língua Portuguesa (1h30)');
+
+    await u.click(screen.getByRole('button', { name: /Pular para o próximo/ }));
+    expect(await screen.findByText('Bloco 2 de 14 · volta 1')).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Língua Portuguesa');
+
+    await u.click(screen.getByRole('button', { name: 'Lançar tempo sem cronômetro' }));
+    const dlg = await screen.findByRole('dialog');
+    await u.type(within(dlg).getByLabelText('Minutos'), '90');
+    await u.click(within(dlg).getByRole('button', { name: 'Lançar' }));
+    expect(await screen.findByText('Bloco cumprido: pode avançar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Concluir e ir para o próximo/ })).toBeInTheDocument();
+    await waitFor(async () => expect((await db.ciclos.toArray())[0].ajuste_seg).toBe(5400));
+  });
+
+  it('painel mostra o bloco atual', async () => {
+    window.location.hash = '#/ciclo';
+    const u = userEvent.setup();
+    const { unmount } = render(<App />);
+    await u.click(await screen.findByRole('button', { name: 'Usar o ciclo sugerido' }));
+    await screen.findByText('Bloco 1 de 14 · volta 1');
+    unmount();
+    window.location.hash = '#/';
+    render(<App />);
+    expect(await screen.findByText('Ciclo de estudos: onde você parou')).toBeInTheDocument();
+    expect(screen.getByText('Bloco 1 de 14 · volta 1')).toBeInTheDocument();
+  });
+});

@@ -164,6 +164,16 @@ Para concursos da Cebraspe (Cespe), cada tópico do edital verticalizado mostra 
 - O botão de gráfico ao lado de cada disciplina mostra a tabela da fonte, os tópicos ligados e os assuntos sem tópico próprio (como "Reescrita de frases").
 - São estimativas de terceiros, não previsão da prova. A contagem feita por você na aba Desempenho → Incidência continua separada.
 
+## Ciclo de estudos
+
+Para quem estuda por ciclo em vez de cronograma (menu **Ciclo de estudos**):
+
+- O ciclo é uma sequência de blocos (disciplina, minutos e observação). Ao terminar o último bloco, recomeça do primeiro e conta uma volta.
+- O botão "Usar o ciclo sugerido" monta o ciclo de 20 h para o INSS (14 blocos, Previdenciário com 40% do tempo) com as disciplinas do edital. Depois dá para editar, reordenar, incluir e remover blocos.
+- O tempo do bloco atual vem das sessões do cronômetro (ou lançadas à mão) da disciplina do bloco, desde que o bloco começou, incluindo a sessão em andamento. Também dá para lançar tempo só no ciclo, sem entrar nas horas.
+- Quando o bloco é cumprido, o app avisa e oferece "Concluir e ir para o próximo". Dá para pular, voltar um bloco, ir direto a qualquer bloco ou recomeçar.
+- O painel mostra o bloco atual, quanto falta e o próximo. O ciclo fica na tabela `ciclos` (esquema versão 2 do IndexedDB) e sincroniza com a nuvem como os demais registros.
+
 ## Login e sincronização na nuvem (Supabase)
 
 - Uso sem login continua funcionando 100% no aparelho. Com login (Configurações → *Conta e
