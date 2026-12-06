@@ -33,6 +33,12 @@ drop policy if exists "registros: atualizar os proprios" on public.registros;
 create policy "registros: atualizar os proprios" on public.registros
   for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
+-- Permissões da tabela para quem está logado (projetos novos do Supabase não as dão sozinhos).
+-- O RLS acima continua limitando cada pessoa aos próprios registros.
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.registros to authenticated;
+revoke all on table public.registros from anon;
+
 -- Sem política de DELETE: exclusão é lógica (campo excluido_em), para sincronizar entre aparelhos.
 
 -- Conflitos: vale a alteração mais recente (atualizado_em; empate → maior versão).
