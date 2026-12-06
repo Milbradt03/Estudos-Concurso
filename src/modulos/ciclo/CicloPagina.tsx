@@ -2,7 +2,8 @@ import { ArrowDown, ArrowUp, Check, ChevronLeft, Pencil, Play, Plus, RotateCcw, 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ajustarTempoBloco, avancarBloco, blocosSugeridos, irParaBloco, reiniciarCiclo, salvarCiclo, voltarBloco,
+  ajustarTempoBloco, aplicarCicloSugerido, avancarBloco, blocosSugeridos, irParaBloco, ITENS_PROVA_INSS_2022, reiniciarCiclo,
+  salvarCiclo, segueSugestao, voltarBloco,
 } from '../../core/dados/ciclo';
 import { novoId } from '../../core/dados/repositorio';
 import { iniciarSessao } from '../../core/dados/sessoes';
@@ -13,6 +14,7 @@ import { BarraProgresso } from '../../ui/BarraProgresso';
 import { Aviso, Botao, Card, cx, Entrada, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 import { useCiclo } from './useCiclo';
+import { normalizarTexto } from '../../core/calculos/incidenciaReferencia';
 
 type DadosCiclo = NonNullable<ReturnType<typeof useCiclo>>;
 
@@ -185,11 +187,51 @@ export function CicloPagina() {
               </li>
             ))}
           </ul>
+          <DistribuicaoSugerida concursoId={ativo.id} disciplinas={disciplinas} blocos={ciclo.blocos} executar={executar} />
         </Card>
       </div>
 
       <EditorCiclo aberto={editando} fechar={() => setEditando(false)} concursoId={ativo.id} disciplinas={disciplinas} inicial={ciclo.blocos} />
     </>
+  );
+}
+
+/** Mostra o peso de cada matéria na última prova e oferece trocar o ciclo pela distribuição sugerida. */
+function DistribuicaoSugerida({ concursoId, disciplinas, blocos, executar }: {
+  concursoId: string; disciplinas: Disciplina[]; blocos: BlocoCiclo[]; executar: (f: () => Promise<unknown>) => Promise<void>;
+}) {
+  const [confirmando, setConfirmando] = useState(false);
+  const sugeridos = blocosSugeridos(disciplinas);
+  if (!sugeridos.length) return null;
+  const linhas = ITENS_PROVA_INSS_2022.map((m) => {
+    const d = disciplinas.find((x) => m.disciplina.test(normalizarTexto(x.nome)));
+    const minutos = d ? sugeridos.filter((b) => b.disciplina_id === d.id).reduce((s, b) => s + b.minutos, 0) : 0;
+    return { ...m, minutos, existe: !!d };
+  }).filter((l) => l.existe);
+  const igual = segueSugestao(blocos, sugeridos);
+  return (
+    <div className="mt-5 border-t border-borda pt-4">
+      <h3 className="mb-2 text-sm font-semibold">Distribuição pela última prova (INSS 2022)</h3>
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-suave"><tr><th className="font-normal">Matéria</th><th className="text-right font-normal">Itens</th><th className="text-right font-normal">No ciclo</th></tr></thead>
+        <tbody>
+          {linhas.map((l) => (
+            <tr key={l.nome}><td className="py-0.5">{l.nome}</td><td className="text-right tabular-nums">{l.itens}</td><td className="text-right tabular-nums">{formatarMinutos(l.minutos)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-suave">Itens contados no caderno da prova de Técnico do Seguro Social (Cebraspe, 2022, 120 itens). O tempo é proporcional, com pelo menos 1 h por matéria.</p>
+      {igual
+        ? <p className="mt-2 text-xs font-medium text-positivo">Seu ciclo já segue esta distribuição.</p>
+        : <Botao className="mt-3 w-full" onClick={() => setConfirmando(true)}>Aplicar nova distribuição</Botao>}
+      <Modal aberto={confirmando} titulo="Aplicar nova distribuição?" aoFechar={() => setConfirmando(false)}>
+        <p className="text-sm">Os blocos do seu ciclo serão trocados pela sequência sugerida ({sugeridos.length} blocos, {formatarMinutos(duracaoTotalMin({ blocos: sugeridos }))}). O ciclo recomeça do bloco 1 e as voltas já feitas continuam contadas. As horas estudadas não mudam.</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Botao onClick={() => setConfirmando(false)}>Cancelar</Botao>
+          <Botao variante="primario" onClick={() => { setConfirmando(false); void executar(() => aplicarCicloSugerido(concursoId, sugeridos)); }}>Aplicar</Botao>
+        </div>
+      </Modal>
+    </div>
   );
 }
 

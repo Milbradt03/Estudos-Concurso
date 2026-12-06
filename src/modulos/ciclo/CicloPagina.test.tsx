@@ -25,13 +25,13 @@ describe('página do ciclo', () => {
     const u = userEvent.setup();
     render(<App />);
     await u.click(await screen.findByRole('button', { name: 'Usar o ciclo sugerido' }));
-    expect(await screen.findByText('Bloco 1 de 14 · volta 1')).toBeInTheDocument();
+    expect(await screen.findByText('Bloco 1 de 15 · volta 1')).toBeInTheDocument();
     const atual = screen.getByRole('listitem', { current: 'step' });
     expect(atual).toHaveTextContent('Conhecimentos Específicos');
     expect(screen.getByText(/Depois:/)).toHaveTextContent('Língua Portuguesa (1h30)');
 
     await u.click(screen.getByRole('button', { name: /Pular para o próximo/ }));
-    expect(await screen.findByText('Bloco 2 de 14 · volta 1')).toBeInTheDocument();
+    expect(await screen.findByText('Bloco 2 de 15 · volta 1')).toBeInTheDocument();
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Língua Portuguesa');
 
     await u.click(screen.getByRole('button', { name: 'Lançar tempo sem cronômetro' }));
@@ -48,11 +48,27 @@ describe('página do ciclo', () => {
     const u = userEvent.setup();
     const { unmount } = render(<App />);
     await u.click(await screen.findByRole('button', { name: 'Usar o ciclo sugerido' }));
-    await screen.findByText('Bloco 1 de 14 · volta 1');
+    await screen.findByText('Bloco 1 de 15 · volta 1');
     unmount();
     window.location.hash = '#/';
     render(<App />);
     expect(await screen.findByText('Ciclo de estudos: onde você parou')).toBeInTheDocument();
-    expect(screen.getByText('Bloco 1 de 14 · volta 1')).toBeInTheDocument();
+    expect(screen.getByText('Bloco 1 de 15 · volta 1')).toBeInTheDocument();
+  });
+
+  it('troca um ciclo antigo pela distribuição da prova, com confirmação', async () => {
+    const c = (await db.concursos.toArray())[0];
+    const ds = await db.disciplinas.toArray();
+    const rlm = ds.find((d) => d.nome.startsWith('Racioc'))!;
+    await (await import('../../core/dados/ciclo')).salvarCiclo(c.id, [{ id: 'a', disciplina_id: rlm.id, minutos: 180, observacao: '' }]);
+    window.location.hash = '#/ciclo';
+    const u = userEvent.setup();
+    render(<App />);
+    expect(await screen.findByText('Distribuição pela última prova (INSS 2022)')).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Aplicar nova distribuição' }));
+    const dlg = await screen.findByRole('dialog');
+    await u.click(within(dlg).getByRole('button', { name: 'Aplicar' }));
+    expect(await screen.findByText('Bloco 1 de 15 · volta 1')).toBeInTheDocument();
+    expect(screen.getByText('Seu ciclo já segue esta distribuição.')).toBeInTheDocument();
   });
 });

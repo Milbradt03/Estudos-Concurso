@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db, limparBanco } from './db';
 import { criarConcurso, garantirBancasPadrao, modeloInss2022 } from './concursos';
 import { adicionarDisciplina } from './edital';
-import { ajustarTempoBloco, avancarBloco, blocosSugeridos, cicloDoConcurso, irParaBloco, salvarCiclo, voltarBloco } from './ciclo';
+import { ajustarTempoBloco, aplicarCicloSugerido, avancarBloco, blocosSugeridos, cicloDoConcurso, irParaBloco, ITENS_PROVA_INSS_2022, salvarCiclo, segueSugestao, voltarBloco } from './ciclo';
+import { minutosPorDisciplina } from '../calculos/ciclo';
 import { lancarSessaoManual } from './sessoes';
 import { progressoDoBloco } from '../calculos/ciclo';
 import type { Disciplina } from './tipos';
@@ -28,12 +29,29 @@ const progresso = async () => {
 };
 
 describe('ciclo de estudos', () => {
-  it('monta o ciclo sugerido do INSS com 14 blocos e 20 horas', () => {
+  it('monta o ciclo sugerido do INSS com 15 blocos, 20 horas e o peso da prova de 2022', () => {
     const b = blocosSugeridos(ds);
-    expect(b).toHaveLength(14);
+    expect(b).toHaveLength(15);
     expect(b.reduce((s, x) => s + x.minutos, 0)).toBe(1200);
     expect(b[0].disciplina_id).toBe(ds[6].id);
-    expect(b[13]).toMatchObject({ disciplina_id: ds[0].id, minutos: 60, observacao: 'Só questões' });
+    expect(b[10]).toMatchObject({ disciplina_id: ds[0].id, minutos: 60, observacao: 'Só questões' });
+    expect(ITENS_PROVA_INSS_2022.reduce((s, m) => s + m.itens, 0)).toBe(120);
+    const min = Object.fromEntries(minutosPorDisciplina({ blocos: b }).map((d) => [d.disciplina_id, d.minutos]));
+    // Português, Ética, Constitucional, Administrativo, Informática, RLM, Específicos
+    expect(ds.map((d) => min[d.id])).toEqual([150, 60, 120, 120, 60, 60, 630]);
+    // nenhuma disciplina repete em blocos seguidos
+    b.forEach((x, i) => expect(x.disciplina_id).not.toBe(b[(i + 1) % b.length].disciplina_id));
+  });
+
+  it('aplica a nova distribuição num ciclo já existente, recomeçando do bloco 1', async () => {
+    const antigo = await salvarCiclo(cid, [{ id: 'a', disciplina_id: ds[5].id, minutos: 180, observacao: '' }, { id: 'b', disciplina_id: ds[0].id, minutos: 90, observacao: '' }]);
+    await avancarBloco(antigo.id);
+    await avancarBloco(antigo.id);
+    const sug = blocosSugeridos(ds);
+    expect(segueSugestao((await cicloDoConcurso(cid))!.blocos, sug)).toBe(false);
+    const c = await aplicarCicloSugerido(cid, sug);
+    expect(c).toMatchObject({ id: antigo.id, posicao: 0, voltas: 1 });
+    expect(segueSugestao(c.blocos, blocosSugeridos(ds))).toBe(true);
   });
 
   it('conta só o tempo da disciplina do bloco atual, desde que o bloco começou', async () => {
@@ -59,16 +77,16 @@ describe('ciclo de estudos', () => {
     await ajustarTempoBloco(c.id, 30);
     let x = await avancarBloco(c.id);
     expect(x).toMatchObject({ posicao: 1, ajuste_seg: 0, voltas: 0 });
-    x = await irParaBloco(c.id, 13);
+    x = await irParaBloco(c.id, 14);
     x = await avancarBloco(c.id);
     expect(x).toMatchObject({ posicao: 0, voltas: 1 });
     x = await voltarBloco(c.id);
-    expect(x).toMatchObject({ posicao: 13, voltas: 0 });
+    expect(x).toMatchObject({ posicao: 14, voltas: 0 });
     // editar: remove o primeiro bloco; o bloco atual (o último) continua sendo o atual
     const blocos = x.blocos.slice(1);
     x = await salvarCiclo(cid, blocos);
-    expect(x.posicao).toBe(12);
-    expect(x.blocos[x.posicao].observacao).toBe('Só questões');
+    expect(x.posicao).toBe(13);
+    expect(x.blocos[x.posicao].disciplina_id).toBe(ds[4].id);
   });
 
   it('valida os blocos', async () => {
