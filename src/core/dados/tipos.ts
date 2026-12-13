@@ -258,3 +258,30 @@ export interface SyncEstado {
   tabela: string;
   ultimo_checkpoint: string | null;
 }
+
+/** Por que a questão foi errada (ou acertada no chute). */
+export type MotivoErro = 'nao_sabia' | 'confundiu' | 'leu_rapido' | 'pegadinha' | 'chute';
+
+/** Entrada do caderno de erros: uma afirmação errada (ou acertada no chute) e a regra certa. */
+export interface ErroCaderno extends RegistroBase {
+  concurso_id: string;
+  disciplina_id: string;
+  topico_id: string | null;
+  /** Dia em que o erro foi anotado pela primeira vez (AAAA-MM-DD). */
+  data: string;
+  /** A afirmação da questão, resumida. */
+  afirmacao: string;
+  /** Gabarito da afirmação na Cebraspe: certo ou errado. */
+  gabarito: 'certo' | 'errado';
+  motivo: MotivoErro;
+  /** A regra certa, curta e com as próprias palavras. */
+  regra: string;
+  /** Quantas vezes errou esta regra (1 na primeira anotação). */
+  vezes: number;
+  /** Dia do erro mais recente: base das revisões de 1, 7 e 30 dias. */
+  ultimo_erro: string;
+  /** Revisões já feitas desde o último erro (0 a 3). */
+  revisoes_feitas: number;
+  /** Próxima revisão (AAAA-MM-DD) ou null quando as 3 já foram feitas. */
+  proxima_revisao: string | null;
+}

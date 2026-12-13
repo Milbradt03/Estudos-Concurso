@@ -103,6 +103,12 @@ export function Layout() {
                   {pendentesRevisao}
                 </span>
               )}
+              {caminho === '/erros' && (revisoes?.erros ?? 0) > 0 && (
+                <span className="rounded-full bg-alerta/20 px-1.5 text-xs font-semibold text-alerta" title={`${revisoes?.erros} ${revisoes?.erros === 1 ? 'regra' : 'regras'} do caderno de erros para reler hoje`}
+                  aria-label={`${revisoes?.erros} ${revisoes?.erros === 1 ? 'regra' : 'regras'} para reler`}>
+                  {revisoes?.erros}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

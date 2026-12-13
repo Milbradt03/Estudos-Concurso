@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pause, Play, Plus, Square, X } from 'lucide-react';
+import { NotebookText, Pause, Play, Plus, Square, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { duracaoEfetiva, formatarRelogio } from '../../core/calculos/cronometro';
@@ -18,6 +18,7 @@ import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 import { FormSessao, sessaoManualVazia } from './FormSessao';
 import { ListaSessoes } from './ListaSessoes';
 import { useSessaoAberta } from './useSessaoAberta';
+import { ModalAnotarErro } from '../erros/FormErro';
 
 export function CronometroPagina() {
   const ativo = useConcursoAtivo();
@@ -30,6 +31,8 @@ export function CronometroPagina() {
   const [finalizando, setFinalizando] = useState(false);
   const [descartando, setDescartando] = useState(false);
   const [manual, setManual] = useState(false);
+  const [terminada, setTerminada] = useState<Assunto | null>(null);
+  const [anotando, setAnotando] = useState<Assunto | null>(null);
 
   const hoje = useLiveQuery(async () => {
     if (!ativo) return null;
@@ -79,6 +82,15 @@ export function CronometroPagina() {
         acoes={ativo && <Botao onClick={() => setManual(true)}><Plus size={16} /> Lançar sessão manual</Botao>}
       />
       {erro && <div className="mb-4"><Aviso tipo="erro">{erro}</Aviso></div>}
+      {terminada && ativo && (
+        <div className="mb-4"><Aviso tipo="sucesso">
+          <span className="flex flex-wrap items-center gap-2">
+            Sessão salva. Errou alguma questão neste bloco?
+            <Botao className="py-1" onClick={() => { setAnotando(terminada); setTerminada(null); }}><NotebookText size={15} /> Anotar no caderno de erros</Botao>
+            <Botao variante="fantasma" className="py-1" onClick={() => setTerminada(null)}>Agora não</Botao>
+          </span>
+        </Aviso></div>
+      )}
 
       {aberta ? (
         <Card className="text-center">
@@ -131,7 +143,7 @@ export function CronometroPagina() {
         <Campo rotulo="Observações (opcional)"><AreaTexto rows={3} value={observacao} onChange={(e) => setObservacao(e.target.value)} /></Campo>
         <div className="mt-5 flex justify-end gap-2">
           <Botao onClick={() => setFinalizando(false)}>Voltar</Botao>
-          <Botao variante="primario" onClick={() => executar(async () => { if (aberta) await finalizarSessao(aberta.sessao.id, observacao); setFinalizando(false); setObservacao(''); })}>Salvar sessão</Botao>
+          <Botao variante="primario" onClick={() => executar(async () => { if (aberta) { await finalizarSessao(aberta.sessao.id, observacao); setTerminada({ disciplina_id: aberta.sessao.disciplina_id, topico_id: aberta.sessao.topico_id }); } setFinalizando(false); setObservacao(''); })}>Salvar sessão</Botao>
         </div>
       </Modal>
       <Modal aberto={descartando} titulo="Descartar sessão" aoFechar={() => setDescartando(false)} largura="max-w-md">
@@ -147,6 +159,7 @@ export function CronometroPagina() {
             aoSalvar={async (m) => { await lancarSessaoManual(m); setManual(false); }} />
         )}
       </Modal>
+      {ativo && <ModalAnotarErro concursoId={ativo.id} assunto={anotando ?? undefined} aberto={!!anotando} aoFechar={() => setAnotando(null)} />}
     </>
   );
 }
