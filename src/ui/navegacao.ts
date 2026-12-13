@@ -1,6 +1,6 @@
 import {
   BarChart3, BookOpenCheck, CalendarCheck, ClipboardList, Clock, FileText, Gauge, LayoutDashboard,
-  NotebookPen, Repeat, RefreshCcw, Settings, Target, Timer, type LucideIcon,
+  NotebookPen, NotebookText, Repeat, RefreshCcw, Settings, Target, Timer, type LucideIcon,
 } from 'lucide-react';
 
 export interface ItemMenu {
@@ -17,6 +17,7 @@ export const MENU: ItemMenu[] = [
   { caminho: '/cronometro', rotulo: 'Cronômetro', icone: Timer },
   { caminho: '/horas', rotulo: 'Horas estudadas', icone: Clock },
   { caminho: '/questoes', rotulo: 'Questões', icone: ClipboardList },
+  { caminho: '/erros', rotulo: 'Caderno de erros', icone: NotebookText },
   { caminho: '/revisoes', rotulo: 'Revisões', icone: Repeat },
   { caminho: '/simulados', rotulo: 'Simulados', icone: CalendarCheck },
   { caminho: '/desempenho', rotulo: 'Desempenho', icone: Gauge },

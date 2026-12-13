@@ -106,6 +106,18 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
 - Por disciplina e por tópico, resultados com menos de 10 questões aparecem marcados como
   "poucos dados" e não recebem cor de avaliação.
 
+## Caderno de erros
+
+Menu **Caderno de erros**: cada questão errada (ou acertada no chute) vira uma anotação com matéria e tópico do
+edital, a afirmação resumida, o gabarito (certo/errado), o motivo do erro (não sabia, confundiu, leu rápido,
+pegadinha, chute) e a regra certa com as suas palavras.
+
+- A regra é relida 1, 7 e 30 dias depois do erro ("Lembrei" avança; "Errei de novo" soma um erro e recomeça).
+- A regra errada 3 vezes ou mais vira **prioridade de teoria**. O caderno também mostra os tópicos com mais erros.
+- Depois de lançar questões com erro, ou de finalizar uma sessão no cronômetro, o app oferece anotar na hora, já com a
+  matéria e o tópico. "Salvar e anotar outro" mantém a matéria para anotar vários seguidos.
+- O menu e a aba Revisões avisam quantas regras há para reler. A tabela `erros` (esquema versão 3) sincroniza com a nuvem.
+
 ## Revisões espaçadas
 
 - O primeiro estudo de um tópico (sessão no cronômetro, lançamento manual ou marcar como

@@ -5,6 +5,7 @@ import { CicloPagina } from './modulos/ciclo/CicloPagina';
 import { ConcursosPagina } from './modulos/concursos/ConcursosPagina';
 import { ConfiguracoesPagina } from './modulos/config/ConfiguracoesPagina';
 import { DashboardPagina } from './modulos/dashboard/DashboardPagina';
+import { ErrosPagina } from './modulos/erros/ErrosPagina';
 import { EditalPagina } from './modulos/edital/EditalPagina';
 import { CronometroPagina } from './modulos/cronometro/CronometroPagina';
 import { HorasPagina } from './modulos/horas/HorasPagina';
@@ -50,6 +51,7 @@ export function App() {
           <Route path="cronometro" element={<CronometroPagina />} />
           <Route path="horas" element={<HorasPagina />} />
           <Route path="questoes" element={<QuestoesPagina />} />
+          <Route path="erros" element={<ErrosPagina />} />
           <Route path="revisoes" element={<RevisoesPagina />} />
           <Route path="simulados" element={<SimuladosPagina />} />
           <Route path="metas" element={<MetasPagina />} />

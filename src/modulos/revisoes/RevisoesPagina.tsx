@@ -11,6 +11,7 @@ import { atualizarStatusPorRevisoes, concluirRevisao, planoDoConcurso, reabrirRe
 import type { Revisao, Topico } from '../../core/dados/tipos';
 import { AreaTexto, Aviso, Botao, Campo, Card, cx, Entrada, Etiqueta, Modal, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
+import { useResumoRevisoes } from '../../ui/useResumoRevisoes';
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
@@ -20,6 +21,7 @@ export function RevisoesPagina() {
   const [mes, setMes] = useState(() => hojeIso().slice(0, 7));
   const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
   const [limite, setLimite] = useState(20);
+  const resumo = useResumoRevisoes(ativo?.id ?? undefined);
 
   useEffect(() => { if (ativo) void atualizarStatusPorRevisoes(ativo.id); }, [ativo?.id]);
 
@@ -85,6 +87,14 @@ export function RevisoesPagina() {
     <>
       <TituloPagina titulo="Revisões" descricao={`${ativo.nome} · intervalos: ${dados.plano.join(', ')} dias após o primeiro estudo de cada tópico`}
         acoes={<Link to="/configuracoes#revisoes"><Botao>Alterar intervalos</Botao></Link>} />
+      {(resumo?.erros ?? 0) > 0 && (
+        <div className="mb-4"><Aviso tipo="alerta">
+          <span className="flex flex-wrap items-center gap-2">
+            Caderno de erros: {resumo!.erros} {resumo!.erros === 1 ? 'regra para reler' : 'regras para reler'} hoje.
+            <Link to="/erros"><Botao className="py-1">Reler agora</Botao></Link>
+          </span>
+        </Aviso></div>
+      )}
 
       {!validas.length ? (
         <Vazio titulo="Nenhuma revisão agendada"

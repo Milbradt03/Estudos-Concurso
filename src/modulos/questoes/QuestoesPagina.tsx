@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { NotebookText, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AMOSTRA_MINIMA, agrupar, evolucaoSemanal, resumir, type Resumo } from '../../core/calculos/desempenho';
@@ -12,6 +12,8 @@ import { AreaTexto, Aviso, Botao, Campo, Card, cx, Entrada, Etiqueta, Modal, Sel
 import { Colunas } from '../../ui/graficos';
 import { SeletorAssunto } from '../../ui/SeletorAssunto';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
+import type { Assunto } from '../../ui/SeletorAssunto';
+import { ModalAnotarErro } from '../erros/FormErro';
 
 const pct = (v: number | null) => (v === null ? '—' : `${v.toFixed(0)}%`);
 
@@ -29,6 +31,8 @@ export function QuestoesPagina() {
   const [filtroDisc, setFiltroDisc] = useState('');
   const [ordemTopicos, setOrdemTopicos] = useState<'pior' | 'mais'>('pior');
   const [limite, setLimite] = useState(30);
+  const [ultimoComErro, setUltimoComErro] = useState<(Assunto & { erros: number }) | null>(null);
+  const [anotando, setAnotando] = useState<Assunto | null>(null);
 
   const dados = useLiveQuery(async () => {
     if (!ativo) return null;
@@ -63,8 +67,22 @@ export function QuestoesPagina() {
       <TituloPagina
         titulo="Questões"
         descricao={`${ativo.nome} · banca ${dados.banca?.nome ?? '—'} (${regra.erro < 0 ? 'um erro anula um acerto' : 'erro não desconta'})`}
-        acoes={dados.disciplinas.length > 0 && <Botao variante="primario" onClick={() => setForm({ id: null, entrada: novo() })}><Plus size={16} /> Lançar questões</Botao>}
+        acoes={dados.disciplinas.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <Botao onClick={() => setAnotando({ disciplina_id: '', topico_id: null })}><NotebookText size={16} /> Anotar erro</Botao>
+            <Botao variante="primario" onClick={() => setForm({ id: null, entrada: novo() })}><Plus size={16} /> Lançar questões</Botao>
+          </div>
+        )}
       />
+      {ultimoComErro && (
+        <div className="mb-4"><Aviso tipo="info">
+          <span className="flex flex-wrap items-center gap-2">
+            Lançamento salvo com {ultimoComErro.erros} {ultimoComErro.erros === 1 ? 'erro' : 'erros'}. Anote agora as regras que você errou:
+            <Botao className="py-1" onClick={() => { setAnotando(ultimoComErro); setUltimoComErro(null); }}><NotebookText size={15} /> Anotar no caderno de erros</Botao>
+            <Botao variante="fantasma" className="py-1" onClick={() => setUltimoComErro(null)}>Agora não</Botao>
+          </span>
+        </Aviso></div>
+      )}
 
       {!dados.disciplinas.length ? (
         <Vazio titulo="Cadastre o edital primeiro" texto="Os lançamentos são vinculados às disciplinas e tópicos do edital." acao={<Link to="/edital/importar"><Botao variante="primario">Importar edital</Botao></Link>} />
@@ -179,9 +197,17 @@ export function QuestoesPagina() {
       <Modal aberto={!!form} titulo={form?.id ? 'Corrigir lançamento' : 'Lançar questões'} aoFechar={() => setForm(null)}>
         {form && (
           <FormQuestoes key={form.id ?? 'novo'} inicial={form.entrada} rotulo={form.id ? 'Salvar correção' : 'Lançar'} aoCancelar={() => setForm(null)}
-            aoSalvar={async (e) => { if (form.id) await corrigirQuestoes(form.id, e); else await lancarQuestoes(e); setForm(null); }} />
+            aoSalvar={async (e) => {
+              if (form.id) await corrigirQuestoes(form.id, e);
+              else {
+                await lancarQuestoes(e);
+                setUltimoComErro(e.erros > 0 ? { disciplina_id: e.disciplina_id, topico_id: e.topico_id, erros: e.erros } : null);
+              }
+              setForm(null);
+            }} />
         )}
       </Modal>
+      <ModalAnotarErro concursoId={ativo.id} assunto={anotando ?? undefined} aberto={!!anotando} aoFechar={() => setAnotando(null)} />
       <Modal aberto={!!excluindo} titulo="Excluir lançamento" aoFechar={() => setExcluindo(null)} largura="max-w-md">
         <p className="text-sm">Excluir este lançamento de {excluindo?.total} questões? Ele deixa de contar nas estatísticas; o registro continua no backup.</p>
         <div className="mt-5 flex justify-end gap-2">
