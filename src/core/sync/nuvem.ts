@@ -39,7 +39,7 @@ export class RemotoSupabase implements Remoto {
 
 function traduzir(msg: string): string {
   if (/relation .*registros.* does not exist|Could not find the table/i.test(msg)) return 'A tabela "registros" não existe no Supabase. Rode o script supabase/schema.sql no SQL Editor.';
-  if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Sem conexão com a nuvem. Os dados continuam salvos neste aparelho.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return 'Sem conexão com a nuvem. Confira a internet; se ela estiver funcionando, o servidor pode estar pausado. Os dados continuam salvos neste aparelho.';
   if (/row-level security/i.test(msg)) return 'A nuvem recusou a gravação (regras de segurança). Entre novamente.';
   return msg;
 }
