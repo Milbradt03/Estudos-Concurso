@@ -1,0 +1,25 @@
+name: Manter nuvem ativa
+
+# O plano gratuito do Supabase pausa o projeto depois de 7 dias sem uso.
+# Este agendamento faz uma consulta simples a cada 3 dias para ele continuar ativo.
+on:
+  schedule:
+    - cron: '17 12 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar o Supabase
+        env:
+          URL: https://snxlrktamkqkckgpsoyy.supabase.co
+          CHAVE: sb_publishable_EBPv7EhPDb2wlXHkIcSlKQ_Usxr40Db
+        run: |
+          # Qualquer resposta HTTP (mesmo 401) mostra que o banco recebeu a consulta.
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' "$URL/rest/v1/registros?select=id&limit=1" -H "apikey: $CHAVE")
+          echo "Resposta: $codigo"
+          if [ "$codigo" = "000" ] || [ "$codigo" -ge 500 ]; then
+            echo "::error::O Supabase não respondeu. Ele pode estar pausado: abra supabase.com/dashboard e clique em Restore project."
+            exit 1
+          fi

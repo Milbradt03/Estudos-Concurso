@@ -196,6 +196,13 @@ Para quem estuda por ciclo em vez de cronograma (menu **Ciclo de estudos**):
   URL Configuration* (*Site URL* e *Redirect URLs*) para o link de confirmação de e-mail voltar ao app.
 - Os pesos personalizados do Índice e o tema ficam por aparelho.
 
+### Projeto pausado
+
+O plano gratuito do Supabase pausa o projeto depois de 7 dias sem uso, e o app passa a mostrar
+"Sem conexão com a nuvem". Para voltar: entre em supabase.com/dashboard, abra o projeto e clique em
+**Restore project** (leva alguns minutos). O agendamento `.github/workflows/manter-nuvem-ativa.yml`
+faz uma consulta a cada 3 dias para evitar a pausa.
+
 ## Onde ficam os dados
 
 Os dados são gravados no banco do navegador (IndexedDB) do aparelho em que o sistema
