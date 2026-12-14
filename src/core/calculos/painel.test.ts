@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularConquistas, calcularSequencia, controlePorDisciplina, faixaAcerto, resumoPorDia, totalDisciplinas } from './painel';
+import { calcularConquistas, calcularSequencia, controlePorDisciplina, faixaAcerto, novasConquistas, resumoPorDia, totalDisciplinas } from './painel';
 import type { Disciplina, LancamentoQuestoes, Revisao, SessaoEstudo, Topico } from '../dados/tipos';
 import { calcularMetricas } from './progresso';
 
@@ -70,5 +70,15 @@ describe('conquistas', () => {
     });
     const obtidas = c.filter((x) => x.obtida).map((x) => x.id);
     expect(obtidas).toEqual(['primeira-sessao', 'horas-10', 'seq-3', 'questoes-100', 'dia-90', 'edital-25']);
+  });
+});
+
+describe('novasConquistas', () => {
+  it('na primeira vez só registra, sem comemorar as antigas', () => {
+    expect(novasConquistas(['a', 'b'], null)).toEqual({ novas: [], vistas: ['a', 'b'] });
+  });
+  it('aponta só as que ainda não foram vistas e as guarda', () => {
+    expect(novasConquistas(['a', 'b', 'c'], ['a'])).toEqual({ novas: ['b', 'c'], vistas: ['a', 'b', 'c'] });
+    expect(novasConquistas(['a'], ['a', 'b'])).toEqual({ novas: [], vistas: ['a', 'b'] });
   });
 });

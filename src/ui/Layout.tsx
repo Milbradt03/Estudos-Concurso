@@ -15,6 +15,7 @@ import { useSessaoAberta } from '../modulos/cronometro/useSessaoAberta';
 import { useAgora } from './useAgora';
 import { avisarRevisoes } from './notificacoes';
 import { useResumoRevisoes } from './useResumoRevisoes';
+import { CelebracaoConquista } from './CelebracaoConquista';
 import { duracaoEfetiva, formatarRelogio } from '../core/calculos/cronometro';
 
 /** Ícone da nuvem no topo: mostra se está sincronizado e leva às configurações. */
@@ -154,6 +155,7 @@ export function Layout() {
             {tema === 'escuro' ? <Sun size={18} /> : <Moon size={18} />}
           </Botao>
         </header>
+        <CelebracaoConquista concursoId={ativo?.id ?? undefined} />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-6xl">
             <Outlet />
