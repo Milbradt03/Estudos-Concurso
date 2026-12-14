@@ -40,7 +40,10 @@ function useConquistas(concursoId: string | undefined): Conquista[] | undefined 
   return r && r.concursoId === concursoId ? r.conquistas : undefined;
 }
 
-/** Mostra uma animação na tela no momento em que uma conquista nova é obtida, uma de cada vez. */
+/**
+ * Mostra uma animação na tela no momento em que uma conquista nova é obtida, uma de cada vez.
+ * Não puxa o foco, para não interromper quem está digitando; fecha com clique, Esc ou sozinha.
+ */
 export function CelebracaoConquista({ concursoId }: { concursoId: string | undefined }) {
   const conquistas = useConquistas(concursoId);
   const [fila, setFila] = useState<Conquista[]>([]);
@@ -57,7 +60,9 @@ export function CelebracaoConquista({ concursoId }: { concursoId: string | undef
   useEffect(() => {
     if (!atual) return;
     const t = setTimeout(fechar, DURACAO_MS);
-    return () => clearTimeout(t);
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') fechar(); };
+    window.addEventListener('keydown', tecla);
+    return () => { clearTimeout(t); window.removeEventListener('keydown', tecla); };
   }, [atual?.id]);
 
   const confete = useMemo(() => Array.from({ length: 48 }, (_, i) => ({
@@ -91,7 +96,7 @@ export function CelebracaoConquista({ concursoId }: { concursoId: string | undef
         <h2 id="conquista-titulo" className="mt-1 text-2xl font-bold">{atual.nome}</h2>
         <p id="conquista-descricao" className="mt-1 text-sm text-suave">{atual.descricao}</p>
         {fila.length > 1 && <p className="mt-2 text-xs text-suave">+{fila.length - 1} {fila.length === 2 ? 'conquista nova' : 'conquistas novas'}</p>}
-        <Botao variante="primario" className="mt-5 w-full" autoFocus onClick={fechar}>{fila.length > 1 ? 'Próxima' : 'Continuar'}</Botao>
+        <Botao variante="primario" className="mt-5 w-full" onClick={fechar}>{fila.length > 1 ? 'Próxima' : 'Continuar'}</Botao>
         <span aria-hidden className="conquista-tempo absolute bottom-0 left-0 h-1 rounded-b-2xl bg-alerta" style={{ animationDuration: `${DURACAO_MS}ms` }} />
       </div>
     </div>
