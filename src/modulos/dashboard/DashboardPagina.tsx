@@ -9,7 +9,7 @@ import { periodoSemana } from '../../core/calculos/horas';
 import { formatarHoras } from '../../core/calculos/progresso';
 import { duracaoEfetiva, formatarRelogio } from '../../core/calculos/cronometro';
 import {
-  calcularConquistas, calcularSequencia, controlePorDisciplina, diasComEstudo, faixaAcerto, resumoPorDia, ROTULO_FAIXA, totalDisciplinas,
+  conquistasDosRegistros, controlePorDisciplina, faixaAcerto, resumoPorDia, ROTULO_FAIXA, totalDisciplinas,
 } from '../../core/calculos/painel';
 import { simuladosDoConcurso, proximoSimulado } from '../../core/dados/simulados';
 import { progressoMetas, ROTULO_META } from '../../core/dados/metas';
@@ -60,15 +60,15 @@ export function DashboardPagina() {
     if (!base) return null;
     const { dg, revisoes, simulados } = base;
     const hoje = hojeIso();
-    const sequencia = calcularSequencia(diasComEstudo(dg.sessoes, dg.questoes), hoje);
-    const idsTopicos = new Set(dg.topicos.map((t) => t.id));
-    const revisoesValidas = revisoes.filter((r) => idsTopicos.has(r.topico_id));
+    const { conquistas, sequencia, revisoesValidas } = conquistasDosRegistros({
+      sessoes: dg.sessoes, questoes: dg.questoes, topicos: dg.topicos, revisoes, simulados, conclusaoEdital: dg.edital?.conclusao ?? null, hoje,
+    });
     const linhas = controlePorDisciplina({ disciplinas: dg.disciplinas, topicos: dg.topicos, metricas: dg.metricas, sessoes: dg.sessoes, questoes: dg.questoes, revisoes: revisoesValidas, hoje });
     return {
       sequencia,
       linhas,
       total: totalDisciplinas(linhas),
-      conquistas: calcularConquistas({ sessoes: dg.sessoes, questoes: dg.questoes, revisoes: revisoesValidas, simulados, maiorSequencia: sequencia.maior, conclusaoEdital: dg.edital?.conclusao ?? null }),
+      conquistas,
       proximo: proximoSimulado(simulados),
     };
   }, [base]);

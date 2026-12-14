@@ -28,3 +28,21 @@
 
 html, body, #root { height: 100%; }
 body { background: var(--color-fundo); color: var(--color-texto); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+/* Animação de conquista nova */
+@keyframes conquista-fundo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes conquista-cartao { 0% { opacity: 0; transform: translateY(24px) scale(.85); } 60% { opacity: 1; transform: translateY(-4px) scale(1.03); } 100% { transform: none; } }
+@keyframes conquista-medalha { 0% { transform: scale(0) rotate(-200deg); } 65% { transform: scale(1.2) rotate(12deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes conquista-brilho { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes conquista-confete { 0% { transform: translateY(-10vh) rotate(0); opacity: 1; } 100% { transform: translateY(110vh) rotate(var(--giro, 540deg)); opacity: .7; } }
+@keyframes conquista-tempo { from { width: 100%; } to { width: 0; } }
+.conquista-fundo { animation: conquista-fundo .25s ease-out; }
+.conquista-cartao { animation: conquista-cartao .55s cubic-bezier(.2, .9, .3, 1.2) both; }
+.conquista-medalha { animation: conquista-medalha .8s .15s cubic-bezier(.2, .9, .3, 1.3) both; }
+.conquista-brilho { animation: conquista-brilho 1.6s .5s ease-out infinite; }
+.conquista-confete { animation: conquista-confete 3s ease-in forwards; }
+.conquista-tempo { animation: conquista-tempo linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .conquista-cartao, .conquista-medalha, .conquista-brilho, .conquista-fundo { animation: none; }
+  .conquista-confete { display: none; }
+}

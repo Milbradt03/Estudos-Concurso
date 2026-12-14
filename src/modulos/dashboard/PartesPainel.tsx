@@ -64,7 +64,7 @@ export function NavegarSemana({ rotulo, deslocamento, aoMudar }: { rotulo: strin
   );
 }
 
-const ICONE_GRUPO: Record<Conquista['grupo'], typeof Clock> = {
+export const ICONE_GRUPO: Record<Conquista['grupo'], typeof Clock> = {
   estudo: Clock, constancia: Flame, questoes: ListChecks, revisoes: RotateCcw, edital: BookOpen, simulados: ClipboardList,
 };
 

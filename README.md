@@ -106,6 +106,13 @@ No edital do INSS 2022 o importador encontra 7 disciplinas e 101 tópicos e subt
 - Por disciplina e por tópico, resultados com menos de 10 questões aparecem marcados como
   "poucos dados" e não recebem cor de avaliação.
 
+## Animação de conquista
+
+Quando uma conquista do painel é obtida (por exemplo, ao finalizar a primeira sessão ou completar 3 dias seguidos),
+aparece na hora uma animação com a medalha e confete, em qualquer aba. Várias de uma vez aparecem em sequência.
+As conquistas que já existiam quando o app é aberto pela primeira vez num aparelho não são comemoradas de novo.
+Quem pede menos movimento no sistema vê o aviso sem a animação.
+
 ## Caderno de erros
 
 Menu **Caderno de erros**: cada questão errada (ou acertada no chute) vira uma anotação com matéria e tópico do

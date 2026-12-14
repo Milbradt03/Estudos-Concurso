@@ -198,3 +198,29 @@ export function calcularConquistas(d: DadosConquistas): Conquista[] {
   ];
   return lista.map((c) => ({ ...c, obtida: c.atual >= c.alvo }));
 }
+
+/** Conquistas a partir dos dados do diagnóstico (mesma conta do painel e do aviso de nova conquista). */
+export function conquistasDosRegistros(d: {
+  sessoes: SessaoEstudo[]; questoes: LancamentoQuestoes[]; topicos: Topico[]; revisoes: Revisao[]; simulados: Simulado[];
+  conclusaoEdital: number | null; hoje?: string;
+}): { conquistas: Conquista[]; sequencia: Sequencia; revisoesValidas: Revisao[] } {
+  const sequencia = calcularSequencia(diasComEstudo(d.sessoes, d.questoes), d.hoje ?? hojeIso());
+  const idsTopicos = new Set(d.topicos.map((t) => t.id));
+  const revisoesValidas = d.revisoes.filter((r) => idsTopicos.has(r.topico_id));
+  const conquistas = calcularConquistas({
+    sessoes: d.sessoes, questoes: d.questoes, revisoes: revisoesValidas, simulados: d.simulados,
+    maiorSequencia: sequencia.maior, conclusaoEdital: d.conclusaoEdital,
+  });
+  return { conquistas, sequencia, revisoesValidas };
+}
+
+/**
+ * Conquistas obtidas agora que ainda não tinham sido vistas. Na primeira vez (nada visto ainda),
+ * só registra as atuais, sem comemorar conquistas antigas.
+ */
+export function novasConquistas(obtidas: string[], vistas: string[] | null): { novas: string[]; vistas: string[] } {
+  if (vistas === null) return { novas: [], vistas: [...obtidas] };
+  const jaVistas = new Set(vistas);
+  const novas = obtidas.filter((id) => !jaVistas.has(id));
+  return { novas, vistas: novas.length ? [...vistas, ...novas] : vistas };
+}
