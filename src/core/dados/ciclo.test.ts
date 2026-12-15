@@ -107,4 +107,13 @@ describe('ciclo de estudos', () => {
     expect(lerDuracao('abc')).toBeNull();
     expect(lerDuracao('')).toBeNull();
   });
+  it('conta a sessão do cronômetro iniciada antes do bloco começar, só a parte depois do início do bloco', async () => {
+    const { iniciarSessao, finalizarSessao } = await import('./sessoes');
+    const s = await iniciarSessao({ concurso_id: cid, disciplina_id: ds[6].id, topico_id: null });
+    vi.setSystemTime(new Date(2026, 11, 6, 8, 30, 0));
+    await salvarCiclo(cid, blocosSugeridos(ds)); // bloco começa 8h30, com o cronômetro já rodando
+    vi.setSystemTime(new Date(2026, 11, 6, 9, 30, 0));
+    await finalizarSessao(s.id);
+    expect((await progresso()).segundos).toBe(3600);
+  });
 });

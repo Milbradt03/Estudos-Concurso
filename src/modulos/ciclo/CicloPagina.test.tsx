@@ -72,4 +72,23 @@ describe('página do ciclo', () => {
     expect(await screen.findByText('Bloco 1 de 15 · volta 1')).toBeInTheDocument();
     expect(screen.getByText('Seu ciclo já segue esta distribuição.')).toBeInTheDocument();
   });
+  it('pergunta tópico e observação antes de iniciar o cronômetro pelo ciclo', async () => {
+    window.location.hash = '#/ciclo';
+    const u = userEvent.setup();
+    render(<App />);
+    await u.click(await screen.findByRole('button', { name: 'Usar o ciclo sugerido' }));
+    await u.click(await screen.findByRole('button', { name: /Iniciar cronômetro/ }));
+    const dlg = await screen.findByRole('dialog');
+    const disc = within(dlg).getByLabelText(/Disciplina/) as HTMLSelectElement;
+    expect(disc.selectedOptions[0].textContent).toBe('Conhecimentos Específicos');
+    await u.selectOptions(disc, within(dlg).getByRole('option', { name: 'Língua Portuguesa' }));
+    expect(within(dlg).getByText(/não no ciclo/)).toBeInTheDocument();
+    await u.selectOptions(disc, within(dlg).getByRole('option', { name: 'Conhecimentos Específicos' }));
+    await u.type(within(dlg).getByLabelText(/Observação/), 'Lei 8.213');
+    await u.click(within(dlg).getByRole('button', { name: 'Iniciar' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/cronometro'));
+    const s = (await db.sessoes_estudo.toArray())[0];
+    const esp = (await db.disciplinas.toArray()).find((d) => d.nome === 'Conhecimentos Específicos')!;
+    expect(s).toMatchObject({ disciplina_id: esp.id, observacao: 'Lei 8.213', estado: 'em_andamento' });
+  });
 });

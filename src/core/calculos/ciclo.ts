@@ -8,13 +8,24 @@ export interface ProgressoBloco {
   faltam: number;
 }
 
-/** Sessão iniciada depois do começo do bloco, ou lançada à mão depois dele (mesmo com horário anterior). */
-export function contaNoBloco(s: Pick<SessaoEstudo, 'inicio' | 'criado_em' | 'origem'>, inicioBloco: string): boolean {
-  return s.inicio >= inicioBloco || (s.origem === 'manual' && s.criado_em >= inicioBloco);
+/**
+ * Sessão que entra no bloco: iniciada depois do começo do bloco, terminada depois dele (estava rodando quando o bloco
+ * começou) ou lançada à mão depois dele (mesmo com horário anterior).
+ */
+export function contaNoBloco(s: Pick<SessaoEstudo, 'inicio' | 'fim' | 'criado_em' | 'origem'>, inicioBloco: string): boolean {
+  return s.inicio >= inicioBloco || (s.fim !== null && s.fim >= inicioBloco) || (s.origem === 'manual' && s.criado_em >= inicioBloco);
+}
+
+/** Segundos da sessão que contam no bloco: se ela começou antes do bloco, só a parte depois do começo do bloco. */
+export function segundosNoBloco(s: Pick<SessaoEstudo, 'inicio' | 'fim' | 'criado_em' | 'origem' | 'duracao_efetiva_seg'>, inicioBloco: string): number {
+  if (!contaNoBloco(s, inicioBloco)) return 0;
+  if (s.inicio >= inicioBloco || (s.origem === 'manual' && s.criado_em >= inicioBloco)) return s.duracao_efetiva_seg;
+  const depois = Math.max(0, Math.floor((Date.parse(s.fim!) - Date.parse(inicioBloco)) / 1000));
+  return Math.min(s.duracao_efetiva_seg, depois);
 }
 
 /**
- * Tempo do bloco atual: sessões concluídas da disciplina do bloco iniciadas (ou lançadas à mão) depois de `inicio_bloco`,
+ * Tempo do bloco atual: sessões concluídas da disciplina do bloco que entram no bloco (ver `contaNoBloco`),
  * mais o ajuste manual e, se houver, o tempo da sessão aberta da mesma disciplina.
  */
 export function progressoDoBloco(c: CicloEstudo, sessoes: SessaoEstudo[], aberta?: { disciplina_id: string; segundos: number } | null): ProgressoBloco | null {
@@ -23,7 +34,7 @@ export function progressoDoBloco(c: CicloEstudo, sessoes: SessaoEstudo[], aberta
   let segundos = c.ajuste_seg;
   for (const s of sessoes) {
     if (s.excluido_em || s.estado !== 'concluida' || s.concurso_id !== c.concurso_id) continue;
-    if (s.disciplina_id === b.disciplina_id && contaNoBloco(s, c.inicio_bloco)) segundos += s.duracao_efetiva_seg;
+    if (s.disciplina_id === b.disciplina_id) segundos += segundosNoBloco(s, c.inicio_bloco);
   }
   if (aberta && aberta.disciplina_id === b.disciplina_id) segundos += aberta.segundos;
   segundos = Math.max(0, segundos);
