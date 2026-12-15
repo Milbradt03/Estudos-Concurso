@@ -21,8 +21,14 @@ export function useCiclo(concursoId: string | undefined) {
   if (dados === undefined || aberta === undefined) return undefined;
   if (!dados) return null;
   const { ciclo, disciplinas, sessoes } = dados;
-  const abertaNoBloco = aberta && ciclo && aberta.sessao.concurso_id === ciclo.concurso_id && aberta.sessao.inicio >= ciclo.inicio_bloco
-    ? { disciplina_id: aberta.sessao.disciplina_id, segundos: duracaoEfetiva(aberta.eventos, agora) } : null;
+  // Sessão aberta: conta inteira se começou no bloco; se já rodava quando o bloco começou, só o tempo desde então.
+  const abertaNoBloco = aberta && ciclo && aberta.sessao.concurso_id === ciclo.concurso_id
+    ? {
+      disciplina_id: aberta.sessao.disciplina_id,
+      segundos: aberta.sessao.inicio >= ciclo.inicio_bloco
+        ? duracaoEfetiva(aberta.eventos, agora)
+        : Math.min(duracaoEfetiva(aberta.eventos, agora), Math.max(0, Math.floor((agora.getTime() - Date.parse(ciclo.inicio_bloco)) / 1000))),
+    } : null;
   const nome = new Map(disciplinas.map((d) => [d.id, d.nome]));
   return {
     ciclo, disciplinas, aberta,

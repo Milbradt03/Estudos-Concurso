@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { NotebookText, Pause, Play, Plus, Square, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { duracaoEfetiva, formatarRelogio } from '../../core/calculos/cronometro';
 import { formatarHoras } from '../../core/calculos/progresso';
@@ -19,6 +19,7 @@ import { FormSessao, sessaoManualVazia } from './FormSessao';
 import { ListaSessoes } from './ListaSessoes';
 import { useSessaoAberta } from './useSessaoAberta';
 import { ModalAnotarErro } from '../erros/FormErro';
+import { useCiclo } from '../ciclo/useCiclo';
 
 export function CronometroPagina() {
   const ativo = useConcursoAtivo();
@@ -33,6 +34,12 @@ export function CronometroPagina() {
   const [manual, setManual] = useState(false);
   const [terminada, setTerminada] = useState<Assunto | null>(null);
   const [anotando, setAnotando] = useState<Assunto | null>(null);
+  const ciclo = useCiclo(ativo?.id ?? undefined);
+  const blocoAtual = ciclo?.ciclo ? ciclo.ciclo.blocos[ciclo.ciclo.posicao] : undefined;
+  // Sem disciplina escolhida, já sugere a do bloco atual do ciclo.
+  useEffect(() => {
+    if (blocoAtual && !aberta) setAssunto((a) => (a.disciplina_id ? a : { disciplina_id: blocoAtual.disciplina_id, topico_id: null }));
+  }, [blocoAtual?.id, !!aberta]);
 
   const hoje = useLiveQuery(async () => {
     if (!ativo) return null;
@@ -121,6 +128,20 @@ export function CronometroPagina() {
         <Card>
           <p className="mb-4 text-sm text-suave">Concurso: <strong className="text-texto">{ativo.nome}</strong> (troque no topo da tela)</p>
           <SeletorAssunto concursoId={ativo.id} valor={assunto} aoMudar={setAssunto} />
+          {blocoAtual && ciclo?.ciclo && assunto.disciplina_id && (
+            <div className="mt-3">
+              {assunto.disciplina_id === blocoAtual.disciplina_id
+                ? <Aviso tipo="info">Conta no ciclo: bloco {ciclo.ciclo.posicao + 1} de {ciclo.ciclo.blocos.length}, {ciclo.nomeDisciplina(blocoAtual.disciplina_id)}.</Aviso>
+                : (
+                  <Aviso tipo="alerta">
+                    <span className="flex flex-wrap items-center gap-2">
+                      O bloco atual do ciclo é {ciclo.nomeDisciplina(blocoAtual.disciplina_id)}. Esta sessão conta nas horas estudadas, mas não no ciclo.
+                      <Botao className="py-1" onClick={() => setAssunto({ disciplina_id: blocoAtual.disciplina_id, topico_id: null })}>Usar {ciclo.nomeDisciplina(blocoAtual.disciplina_id)}</Botao>
+                    </span>
+                  </Aviso>
+                )}
+            </div>
+          )}
           <div className="mt-3"><Campo rotulo="Observação (opcional)"><AreaTexto rows={1} value={observacao} onChange={(e) => setObservacao(e.target.value)} /></Campo></div>
           <div className="mt-5 flex justify-center">
             <Botao variante="primario" className="px-8 py-3 text-base" onClick={iniciar}><Play size={20} /> Iniciar</Botao>

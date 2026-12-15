@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, Check, ChevronLeft, Pencil, Play, Plus, RotateCcw, SkipForward, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ajustarTempoBloco, aplicarCicloSugerido, avancarBloco, blocosSugeridos, irParaBloco, ITENS_PROVA_INSS_2022, reiniciarCiclo,
   salvarCiclo, segueSugestao, voltarBloco,
@@ -11,9 +11,10 @@ import type { BlocoCiclo, Disciplina } from '../../core/dados/tipos';
 import { duracaoTotalMin, formatarMinutos, lerDuracao, minutosPorDisciplina } from '../../core/calculos/ciclo';
 import { formatarHoras } from '../../core/calculos/progresso';
 import { BarraProgresso } from '../../ui/BarraProgresso';
-import { Aviso, Botao, Campo, Card, cx, Entrada, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
+import { AreaTexto, Aviso, Botao, Campo, Card, cx, Entrada, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 import { useCiclo } from './useCiclo';
+import { SeletorAssunto, type Assunto } from '../../ui/SeletorAssunto';
 import { normalizarTexto } from '../../core/calculos/incidenciaReferencia';
 
 type DadosCiclo = NonNullable<ReturnType<typeof useCiclo>>;
@@ -53,9 +54,7 @@ export function BlocoAtual({ dados, compacto }: { dados: DadosCiclo; compacto?: 
       <BarraProgresso valor={progresso.pct} rotulo={`Progresso do bloco ${ciclo.posicao + 1}`} className="mt-3" />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {!aberta && (
-          <Botao variante={progresso.cumprido ? 'secundario' : 'primario'} onClick={() => executar(() => iniciarSessao({ concurso_id: ciclo.concurso_id, disciplina_id: b.disciplina_id, topico_id: null }))}>
-            <Play size={16} /> Iniciar cronômetro
-          </Botao>
+          <IniciarNoCiclo concursoId={ciclo.concurso_id} bloco={b} nomeDisciplina={nomeDisciplina} destaque={!progresso.cumprido} />
         )}
         {rodandoAqui && <Link to="/cronometro"><Botao>Cronômetro em andamento</Botao></Link>}
         <Botao variante={progresso.cumprido ? 'primario' : 'secundario'} onClick={() => executar(() => avancarBloco(ciclo.id))}>
@@ -67,6 +66,36 @@ export function BlocoAtual({ dados, compacto }: { dados: DadosCiclo; compacto?: 
       <p className="mt-2 text-xs text-suave">Depois: <strong className="text-texto">{nomeDisciplina(prox.disciplina_id)}</strong> ({formatarMinutos(prox.minutos)}{prox.observacao ? ` · ${prox.observacao}` : ''})</p>
       {erro && <div className="mt-2"><Aviso tipo="erro">{erro}</Aviso></div>}
     </div>
+  );
+}
+
+/** Antes de iniciar o cronômetro pelo ciclo, pergunta o tópico e a observação (a mesma escolha da tela Cronômetro). */
+function IniciarNoCiclo({ concursoId, bloco, nomeDisciplina, destaque }: {
+  concursoId: string; bloco: BlocoCiclo; nomeDisciplina: (id: string) => string; destaque: boolean;
+}) {
+  const navegar = useNavigate();
+  const [aberto, setAberto] = useState(false);
+  const [assunto, setAssunto] = useState<Assunto>({ disciplina_id: bloco.disciplina_id, topico_id: null });
+  const [observacao, setObservacao] = useState('');
+  const { erro, executar } = useExecutar();
+  const abrir = () => { setAssunto({ disciplina_id: bloco.disciplina_id, topico_id: null }); setObservacao(''); setAberto(true); };
+  const outra = assunto.disciplina_id !== '' && assunto.disciplina_id !== bloco.disciplina_id;
+  return (
+    <>
+      <Botao variante={destaque ? 'primario' : 'secundario'} onClick={abrir}><Play size={16} /> Iniciar cronômetro</Botao>
+      <Modal aberto={aberto} titulo="O que você vai estudar agora?" aoFechar={() => setAberto(false)}>
+        <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); void executar(async () => { await iniciarSessao({ concurso_id: concursoId, ...assunto }, observacao); setAberto(false); navegar('/cronometro'); }); }}>
+          <SeletorAssunto concursoId={concursoId} valor={assunto} aoMudar={setAssunto} />
+          {outra && <Aviso tipo="alerta">O bloco atual do ciclo é {nomeDisciplina(bloco.disciplina_id)}. Com outra disciplina, a sessão conta nas horas estudadas, mas não no ciclo.</Aviso>}
+          <Campo rotulo="Observação (opcional)"><AreaTexto rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)} /></Campo>
+          {erro && <Aviso tipo="erro">{erro}</Aviso>}
+          <div className="flex justify-end gap-2">
+            <Botao type="button" onClick={() => setAberto(false)}>Cancelar</Botao>
+            <Botao type="submit" variante="primario"><Play size={16} /> Iniciar</Botao>
+          </div>
+        </form>
+      </Modal>
+    </>
   );
 }
 
