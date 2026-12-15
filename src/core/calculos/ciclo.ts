@@ -47,3 +47,18 @@ export function formatarMinutos(min: number): string {
   const m = Math.round(min % 60);
   return h ? (m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`) : `${m}min`;
 }
+
+/**
+ * Lê uma duração digitada: "01:24", "1:24", "1h24", "1h", "1h24min" ou só minutos ("90").
+ * Um "-" na frente desconta. Devolve os minutos ou null se não der para entender.
+ */
+export function lerDuracao(texto: string): number | null {
+  const t = texto.trim().toLowerCase().replace(/\s+/g, '');
+  const m = /^(-)?(?:(\d{1,2})(?::|h)(\d{0,2})(?:min|m)?|(\d{1,4})(?:min|m)?)$/.exec(t);
+  if (!m) return null;
+  const sinal = m[1] ? -1 : 1;
+  if (m[4] !== undefined) return sinal * Number(m[4]);
+  const min = m[3] ? Number(m[3]) : 0;
+  if (min > 59) return null;
+  return sinal * (Number(m[2]) * 60 + min);
+}

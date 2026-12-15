@@ -3,7 +3,7 @@ import { db, limparBanco } from './db';
 import { criarConcurso, garantirBancasPadrao, modeloInss2022 } from './concursos';
 import { adicionarDisciplina } from './edital';
 import { ajustarTempoBloco, aplicarCicloSugerido, avancarBloco, blocosSugeridos, cicloDoConcurso, irParaBloco, ITENS_PROVA_INSS_2022, salvarCiclo, segueSugestao, voltarBloco } from './ciclo';
-import { minutosPorDisciplina } from '../calculos/ciclo';
+import { lerDuracao, minutosPorDisciplina } from '../calculos/ciclo';
 import { lancarSessaoManual } from './sessoes';
 import { progressoDoBloco } from '../calculos/ciclo';
 import type { Disciplina } from './tipos';
@@ -93,5 +93,18 @@ describe('ciclo de estudos', () => {
     await expect(salvarCiclo(cid, [])).rejects.toThrow('pelo menos um bloco');
     await expect(salvarCiclo(cid, [{ id: 'a', disciplina_id: '', minutos: 60, observacao: '' }])).rejects.toThrow('disciplina do bloco 1');
     await expect(salvarCiclo(cid, [{ id: 'a', disciplina_id: ds[0].id, minutos: 2, observacao: '' }])).rejects.toThrow('5 a 600');
+  });
+
+  it('lê o tempo em horas e minutos', () => {
+    expect(lerDuracao('01:24')).toBe(84);
+    expect(lerDuracao('1:24')).toBe(84);
+    expect(lerDuracao('1h24')).toBe(84);
+    expect(lerDuracao('1h')).toBe(60);
+    expect(lerDuracao('0:45')).toBe(45);
+    expect(lerDuracao('90')).toBe(90);
+    expect(lerDuracao(' -0:15 ')).toBe(-15);
+    expect(lerDuracao('1:75')).toBeNull();
+    expect(lerDuracao('abc')).toBeNull();
+    expect(lerDuracao('')).toBeNull();
   });
 });
