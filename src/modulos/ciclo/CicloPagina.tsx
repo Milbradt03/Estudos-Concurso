@@ -8,10 +8,10 @@ import {
 import { novoId } from '../../core/dados/repositorio';
 import { iniciarSessao } from '../../core/dados/sessoes';
 import type { BlocoCiclo, Disciplina } from '../../core/dados/tipos';
-import { duracaoTotalMin, formatarMinutos, minutosPorDisciplina } from '../../core/calculos/ciclo';
+import { duracaoTotalMin, formatarMinutos, lerDuracao, minutosPorDisciplina } from '../../core/calculos/ciclo';
 import { formatarHoras } from '../../core/calculos/progresso';
 import { BarraProgresso } from '../../ui/BarraProgresso';
-import { Aviso, Botao, Card, cx, Entrada, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
+import { Aviso, Botao, Campo, Card, cx, Entrada, Modal, Selecao, TituloPagina, Vazio } from '../../ui/componentes';
 import { useConcursoAtivo } from '../../ui/useConcursoAtivo';
 import { useCiclo } from './useCiclo';
 import { normalizarTexto } from '../../core/calculos/incidenciaReferencia';
@@ -61,7 +61,7 @@ export function BlocoAtual({ dados, compacto }: { dados: DadosCiclo; compacto?: 
         <Botao variante={progresso.cumprido ? 'primario' : 'secundario'} onClick={() => executar(() => avancarBloco(ciclo.id))}>
           {progresso.cumprido ? <><Check size={16} /> Concluir e ir para o próximo</> : <><SkipForward size={16} /> Pular para o próximo</>}
         </Botao>
-        {!compacto && <AjusteTempo cicloId={ciclo.id} executar={executar} />}
+        {!compacto && <AjusteTempo cicloId={ciclo.id} />}
         {compacto && <Link className="text-xs text-info underline" to="/ciclo">ver o ciclo</Link>}
       </div>
       <p className="mt-2 text-xs text-suave">Depois: <strong className="text-texto">{nomeDisciplina(prox.disciplina_id)}</strong> ({formatarMinutos(prox.minutos)}{prox.observacao ? ` · ${prox.observacao}` : ''})</p>
@@ -70,19 +70,35 @@ export function BlocoAtual({ dados, compacto }: { dados: DadosCiclo; compacto?: 
   );
 }
 
-function AjusteTempo({ cicloId, executar }: { cicloId: string; executar: (f: () => Promise<unknown>) => Promise<void> }) {
+function AjusteTempo({ cicloId }: { cicloId: string }) {
   const [aberto, setAberto] = useState(false);
-  const [min, setMin] = useState('');
+  const [texto, setTexto] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  const minutos = lerDuracao(texto);
+  const lancar = async () => {
+    setErro(null);
+    if (minutos === null || minutos === 0) { setErro('Informe o tempo em horas e minutos, por exemplo 01:24.'); return; }
+    try {
+      await ajustarTempoBloco(cicloId, minutos);
+      setAberto(false);
+      setTexto('');
+    } catch (e) { setErro(e instanceof Error ? e.message : 'Não foi possível lançar.'); }
+  };
   return (
     <>
       <Botao variante="fantasma" onClick={() => setAberto(true)}>Lançar tempo sem cronômetro</Botao>
       <Modal aberto={aberto} titulo="Lançar tempo no bloco atual" aoFechar={() => setAberto(false)} largura="max-w-md">
-        <p className="mb-3 text-sm text-suave">Conta só para o ciclo e não entra nas horas estudadas. Para registrar também nas horas, use “Registrar estudo” no painel (sessão manual). Use um número negativo para descontar.</p>
-        <Entrada type="number" aria-label="Minutos" placeholder="Minutos" value={min} onChange={(e) => setMin(e.target.value)} />
-        <div className="mt-4 flex justify-end gap-2">
-          <Botao onClick={() => setAberto(false)}>Cancelar</Botao>
-          <Botao variante="primario" onClick={() => executar(async () => { await ajustarTempoBloco(cicloId, Number(min)); setAberto(false); setMin(''); })}>Lançar</Botao>
-        </div>
+        <p className="mb-3 text-sm text-suave">Conta só para o ciclo e não entra nas horas estudadas. Para registrar também nas horas, use “Registrar estudo” no painel (sessão manual). Para descontar, comece com “-” (ex.: -0:15).</p>
+        {erro && <div className="mb-3"><Aviso tipo="erro">{erro}</Aviso></div>}
+        <form onSubmit={(e) => { e.preventDefault(); void lancar(); }}>
+          <Campo rotulo="Tempo (horas:minutos)" dica={texto.trim() ? (minutos === null ? 'Use horas:minutos, por exemplo 01:24 ou 0:45.' : `${minutos < 0 ? 'Descontar' : 'Lançar'} ${formatarMinutos(Math.abs(minutos))} (${Math.abs(minutos)} min)`) : 'Ex.: 01:24 = 1 hora e 24 minutos. Também vale 1h24 ou só os minutos (90).'}>
+            <Entrada inputMode="numeric" autoComplete="off" placeholder="00:00" value={texto} onChange={(e) => setTexto(e.target.value)} />
+          </Campo>
+          <div className="mt-4 flex justify-end gap-2">
+            <Botao onClick={() => setAberto(false)}>Cancelar</Botao>
+            <Botao type="submit" variante="primario">Lançar</Botao>
+          </div>
+        </form>
       </Modal>
     </>
   );

@@ -36,7 +36,8 @@ describe('página do ciclo', () => {
 
     await u.click(screen.getByRole('button', { name: 'Lançar tempo sem cronômetro' }));
     const dlg = await screen.findByRole('dialog');
-    await u.type(within(dlg).getByLabelText('Minutos'), '90');
+    await u.type(within(dlg).getByLabelText(/Tempo/), '01:30');
+    expect(within(dlg).getByText('Lançar 1h30 (90 min)')).toBeInTheDocument();
     await u.click(within(dlg).getByRole('button', { name: 'Lançar' }));
     expect(await screen.findByText('Bloco cumprido: pode avançar')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Concluir e ir para o próximo/ })).toBeInTheDocument();
