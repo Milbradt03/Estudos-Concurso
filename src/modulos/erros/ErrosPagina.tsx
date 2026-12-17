@@ -85,7 +85,7 @@ export function ErrosPagina() {
               <p className="mt-1 text-xs text-suave">{dados.lista.reduce((s, e) => s + e.vezes, 0)} erros contando as repetições</p></Card>
           </div>
 
-          <div className="mt-4 grid gap-4 xl:grid-cols-[3fr_2fr]">
+          <div className="mt-4 space-y-4">
             <Card>
               <h2 className="font-semibold">Reler agora</h2>
               <p className="text-xs text-suave">Leia a regra. Se lembrou, marque "Lembrei". Se errou de novo em questão, marque "Errei de novo".</p>
@@ -93,8 +93,9 @@ export function ErrosPagina() {
                 <ul className="mt-2 divide-y divide-borda">
                   {revisar.map((e) => (
                     <li key={e.id} className="py-3 text-sm">
-                      <p className="text-xs text-suave">{assunto(e)}{e.proxima_revisao! < hoje && <span className="ml-2 text-negativo">atrasada desde {formatarData(e.proxima_revisao!)}</span>}</p>
-                      <p className="mt-1">"{e.afirmacao}" <Etiqueta cor={e.gabarito === 'certo' ? 'positivo' : 'negativo'}>{e.gabarito.toUpperCase()}</Etiqueta></p>
+                      <p className="text-xs text-suave">{formatarData(e.data)} · {assunto(e)}{e.proxima_revisao! < hoje && <span className="ml-2 text-negativo">atrasada desde {formatarData(e.proxima_revisao!)}</span>}</p>
+                      <p className="mt-1">"{e.afirmacao}" <Etiqueta cor={e.gabarito === 'certo' ? 'positivo' : 'negativo'}>{e.gabarito.toUpperCase()}</Etiqueta>{' '}
+                        <Etiqueta cor="neutro">{MOTIVOS_ERRO[e.motivo]}</Etiqueta></p>
                       {regra(e)}
                       <div className="mt-2 flex flex-wrap items-center gap-2">
                         <Botao variante="primario" className="py-1" onClick={() => executar(() => revisarErro(e.id))}><Check size={15} /> Lembrei</Botao>
@@ -106,8 +107,8 @@ export function ErrosPagina() {
                 </ul>
               )}
             </Card>
-            <div className="space-y-4">
-              <Card>
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <Card className="min-w-0">
                 <h2 className="flex items-center gap-2 font-semibold"><AlertTriangle size={16} className="text-negativo" /> Prioridade de teoria</h2>
                 {!prioridade.length ? <p className="mt-2 text-sm text-suave">Nenhuma regra errada {ERROS_PRIORIDADE} vezes. Quando acontecer, ela aparece aqui para você voltar à teoria.</p> : (
                   <ul className="mt-2 space-y-3 text-sm">
@@ -117,7 +118,7 @@ export function ErrosPagina() {
                   </ul>
                 )}
               </Card>
-              <Card>
+              <Card className="min-w-0">
                 <h2 className="font-semibold">Tópicos com mais erros</h2>
                 <ul className="mt-2 space-y-2 text-sm">
                   {ranking.map((r) => (
