@@ -59,7 +59,7 @@ export function FormErro({ inicial, aoSalvar, aoCancelar, aoSalvarOutro }: {
         </fieldset>
       </div>
       <Campo rotulo="Regra certa, curta e com suas palavras">
-        <AreaTexto rows={3} className="min-h-20 max-h-[40vh] field-sizing-content" value={e.regra} placeholder="Ex.: Pensão por morte NÃO tem carência" onChange={(x) => setE({ ...e, regra: x.target.value })} />
+        <AreaTexto rows={5} className="min-h-32 max-h-[50vh] field-sizing-content" value={e.regra} placeholder="Ex.: Pensão por morte NÃO tem carência" onChange={(x) => setE({ ...e, regra: x.target.value })} />
       </Campo>
       <div className="w-44"><Campo rotulo="Data"><Entrada type="date" max={hojeIso()} value={e.data} onChange={(x) => setE({ ...e, data: x.target.value })} /></Campo></div>
       <div className="flex flex-wrap justify-end gap-2">
