@@ -33,8 +33,8 @@ export function FormErro({ inicial, aoSalvar, aoCancelar, aoSalvarOutro }: {
       {salvos > 0 && <Aviso tipo="sucesso">{salvos === 1 ? '1 erro anotado.' : `${salvos} erros anotados.`} Pode anotar o próximo.</Aviso>}
       <SeletorAssunto concursoId={e.concurso_id} topicoOpcional valor={{ disciplina_id: e.disciplina_id, topico_id: e.topico_id }}
         aoMudar={(a) => setE({ ...e, ...a })} />
-      <Campo rotulo="Afirmação, resumida em uma linha">
-        <AreaTexto rows={2} value={e.afirmacao} placeholder="Ex.: Pensão por morte exige 12 contribuições" onChange={(x) => setE({ ...e, afirmacao: x.target.value })} />
+      <Campo rotulo="Afirmação (o item da questão)">
+        <AreaTexto rows={6} className="min-h-36 max-h-[50vh] field-sizing-content" value={e.afirmacao} placeholder="Ex.: Pensão por morte exige 12 contribuições" onChange={(x) => setE({ ...e, afirmacao: x.target.value })} />
       </Campo>
       <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
         <fieldset>
@@ -59,7 +59,7 @@ export function FormErro({ inicial, aoSalvar, aoCancelar, aoSalvarOutro }: {
         </fieldset>
       </div>
       <Campo rotulo="Regra certa, curta e com suas palavras">
-        <AreaTexto rows={2} value={e.regra} placeholder="Ex.: Pensão por morte NÃO tem carência" onChange={(x) => setE({ ...e, regra: x.target.value })} />
+        <AreaTexto rows={5} className="min-h-32 max-h-[50vh] field-sizing-content" value={e.regra} placeholder="Ex.: Pensão por morte NÃO tem carência" onChange={(x) => setE({ ...e, regra: x.target.value })} />
       </Campo>
       <div className="w-44"><Campo rotulo="Data"><Entrada type="date" max={hojeIso()} value={e.data} onChange={(x) => setE({ ...e, data: x.target.value })} /></Campo></div>
       <div className="flex flex-wrap justify-end gap-2">
